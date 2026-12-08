@@ -78,6 +78,6 @@ const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
-  // Start background auto-sync worker (checks every 30 minutes)
-  startBankSyncScheduler(30);
+  // Start background auto-sync worker (checks every 5 minutes)
+  startBankSyncScheduler(5);
 });

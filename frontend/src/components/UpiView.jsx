@@ -496,10 +496,10 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
           })
           .catch(() => {});
 
-        // Silent check for newly arrived statements on load (run once per 15 min session)
+        // Silent check for newly arrived statements on load (run once per 1 min session)
         const lastSessionSync = sessionStorage.getItem('last_auto_sync_session');
         const nowMs = Date.now();
-        const shouldAutoSync = !lastSessionSync || (nowMs - Number(lastSessionSync) > 15 * 60 * 1000);
+        const shouldAutoSync = !lastSessionSync || (nowMs - Number(lastSessionSync) > 60 * 1000);
 
         if (data.hasGoogleAuth && !tokenExpired && data.hasPassword && shouldAutoSync) {
           sessionStorage.setItem('last_auto_sync_session', String(nowMs));

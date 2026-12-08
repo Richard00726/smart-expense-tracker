@@ -436,11 +436,29 @@ function App() {
       loadWallets();
       loadTransactions();
     };
+    const handleForegroundRefresh = () => {
+      loadWallets();
+      loadTransactions();
+    };
     window.addEventListener('bank_sync_updated', handleSyncUpdated);
-    window.addEventListener('focus', loadWallets);
+    window.addEventListener('focus', handleForegroundRefresh);
+
+    let appStateHandle = null;
+    CapApp.addListener('appStateChange', ({ isActive }) => {
+      if (isActive) {
+        handleForegroundRefresh();
+        window.dispatchEvent(new Event('app_resumed'));
+      }
+    }).then((handle) => {
+      appStateHandle = handle;
+    }).catch(() => {});
+
     return () => {
       window.removeEventListener('bank_sync_updated', handleSyncUpdated);
-      window.removeEventListener('focus', loadWallets);
+      window.removeEventListener('focus', handleForegroundRefresh);
+      if (appStateHandle?.remove) {
+        appStateHandle.remove();
+      }
     };
   }, []);
 
@@ -483,15 +501,16 @@ function App() {
     return () => clearTimeout(timer);
   }, [isAuthenticated, transactions.length]);
 
-  // Automatic background bank sync on app login if user has bank sync active
+  // Automatic background bank sync on app login / resume if user has bank sync active
   useEffect(() => {
     if (!isAuthenticated) return;
-    const lastSessionSync = sessionStorage.getItem('last_auto_sync_session');
-    const nowMs = Date.now();
-    const shouldAutoSync = !lastSessionSync || (nowMs - Number(lastSessionSync) > 15 * 60 * 1000);
-    if (!shouldAutoSync) return;
 
     const checkAndSync = async () => {
+      const lastSessionSync = sessionStorage.getItem('last_auto_sync_session');
+      const nowMs = Date.now();
+      const shouldAutoSync = !lastSessionSync || (nowMs - Number(lastSessionSync) > 60 * 1000);
+      if (!shouldAutoSync) return;
+
       try {
         let isConfigured = false;
         try {
@@ -531,6 +550,8 @@ function App() {
     };
 
     checkAndSync();
+    window.addEventListener('app_resumed', checkAndSync);
+    return () => window.removeEventListener('app_resumed', checkAndSync);
   }, [isAuthenticated, currentUser?.email, currentUser?._id, currentUser?.id]);
 
   if (showSplash) {
