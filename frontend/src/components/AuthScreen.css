@@ -110,11 +110,11 @@
   padding-left: 2px;
 }
 
-/* Center Flow: Vertically Centered in Left Panel */
+/* Center Flow: Vertically Centered in Left Panel, Aligned Left with Brand & Footer */
 .split-left-center-flow {
   width: 100%;
-  max-width: 680px;
-  margin: auto;
+  max-width: 720px;
+  margin: auto 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -307,18 +307,23 @@
   text-transform: uppercase;
 }
 
-/* 6 Connected Feature Pills */
+/* 6 Connected Feature Pills — Dead-Centered on Exact Ellipse Nodes */
 .stage-pill {
   position: absolute;
   z-index: 15;
+  transform: translate(-50%, -50%);
+}
+
+.pill-bob {
+  display: inline-block;
 }
 
 .pill-content {
   display: inline-flex;
   align-items: center;
-  gap: clamp(0.32rem, 0.6vw, 0.55rem);
-  padding: clamp(0.3rem, 0.65vw, 0.52rem) clamp(0.55rem, 1.05vw, 0.95rem);
-  border-radius: clamp(9px, 1.1vw, 14px);
+  gap: clamp(0.32rem, 0.7cqw, 0.55rem);
+  padding: clamp(0.3rem, 0.75cqw, 0.52rem) clamp(0.55rem, 1.3cqw, 0.95rem);
+  border-radius: clamp(9px, 1.5cqw, 14px);
   background: rgba(10, 25, 47, 0.94);
   border: 1px solid rgba(0, 229, 255, 0.38);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
@@ -336,7 +341,7 @@
 }
 
 .pill-text {
-  font-size: clamp(0.66rem, 0.9vw, 0.82rem);
+  font-size: clamp(0.64rem, 1.15cqw, 0.82rem);
   font-weight: 600;
   color: #f1f5f9;
   white-space: nowrap;
@@ -396,13 +401,13 @@
   transform: translateY(0);
 }
 
-/* Proportional Percentage Coordinates on 680x360 Canvas */
-.pill-pos-1 { top: 6.9%; left: 6.6%; }       /* Bank Sync */
-.pill-pos-2 { top: 6.9%; right: 6.6%; }      /* Reconciliation */
-.pill-pos-3 { top: 44.5%; right: 1.2%; }     /* UPI Transactions */
-.pill-pos-4 { bottom: 6.9%; right: 6.6%; }   /* Cash Wallet */
-.pill-pos-5 { bottom: 6.9%; left: 6.6%; }    /* Budget Goals */
-.pill-pos-6 { top: 44.5%; left: 1.2%; }      /* Spend Insights */
+/* Exact Symmetrical Coordinates on 680x360 Ellipse (cx=340, cy=180, rx=240, ry=125) */
+.pill-pos-1 { top: 22.22%; left: 28.82%; }   /* Bank Sync (196, 80) */
+.pill-pos-2 { top: 22.22%; left: 71.18%; }   /* Reconciliation (484, 80) */
+.pill-pos-3 { top: 50%;    left: 85.29%; }   /* UPI Transactions (580, 180) */
+.pill-pos-4 { top: 77.78%; left: 71.18%; }   /* Cash Wallet (484, 280) */
+.pill-pos-5 { top: 77.78%; left: 28.82%; }   /* Budget Goals (196, 280) */
+.pill-pos-6 { top: 50%;    left: 14.71%; }   /* Spend Insights (100, 180) */
 
 /* Floating Bob Animations */
 .bob-1 { animation: floatBob 5.0s ease-in-out infinite 0.1s; }

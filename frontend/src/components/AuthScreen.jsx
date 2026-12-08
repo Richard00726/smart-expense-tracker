@@ -235,22 +235,22 @@ const AuthScreen = ({ onAuthSuccess, initialSkipSplash = true }) => {
               </defs>
 
               {/* 1. Large Outer Ellipse: Base track + Rotating flowing dashes */}
-              <ellipse cx="340" cy="180" rx="290" ry="135" stroke="rgba(56, 189, 248, 0.22)" strokeWidth="1.2" fill="none" />
-              <ellipse cx="340" cy="180" rx="290" ry="135" stroke="#00e5ff" strokeWidth="1.6" strokeDasharray="10 16" className="outer-ellipse-flow" />
+              <ellipse cx="340" cy="180" rx="240" ry="125" stroke="rgba(56, 189, 248, 0.22)" strokeWidth="1.2" fill="none" />
+              <ellipse cx="340" cy="180" rx="240" ry="125" stroke="#00e5ff" strokeWidth="1.6" strokeDasharray="10 16" className="outer-ellipse-flow" />
 
-              {/* 2. Symmetrical Radiating Connecting Lines to the 6 Pills */}
-              {/* Top Left -> Bank Sync */}
-              <line x1="340" y1="180" x2="160" y2="63" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line-rev" />
-              {/* Top Right -> Reconciliation */}
-              <line x1="340" y1="180" x2="520" y2="63" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line" />
-              {/* Middle Right -> UPI Payments */}
-              <line x1="340" y1="180" x2="535" y2="180" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line" />
-              {/* Bottom Right -> Cash Wallet */}
-              <line x1="340" y1="180" x2="520" y2="297" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line-rev" />
-              {/* Bottom Left -> Budget Goals */}
-              <line x1="340" y1="180" x2="160" y2="297" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line" />
-              {/* Middle Left -> Spend Insights */}
-              <line x1="340" y1="180" x2="145" y2="180" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line-rev" />
+              {/* 2. Symmetrical Radiating Connecting Lines to exact centers of the 6 Pills on the ellipse */}
+              {/* Top Left -> Bank Sync (196, 80) */}
+              <line x1="340" y1="180" x2="196" y2="80" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line-rev" />
+              {/* Top Right -> Reconciliation (484, 80) */}
+              <line x1="340" y1="180" x2="484" y2="80" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line" />
+              {/* Middle Right -> UPI Transactions (580, 180) */}
+              <line x1="340" y1="180" x2="580" y2="180" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line" />
+              {/* Bottom Right -> Cash Wallet (484, 280) */}
+              <line x1="340" y1="180" x2="484" y2="280" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line-rev" />
+              {/* Bottom Left -> Budget Goals (196, 280) */}
+              <line x1="340" y1="180" x2="196" y2="280" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line" />
+              {/* Middle Left -> Spend Insights (100, 180) */}
+              <line x1="340" y1="180" x2="100" y2="180" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line-rev" />
             </svg>
 
             {/* Central Circular Hub: Exactly ONE Single Spinning Circle Line + Static Content */}
@@ -266,10 +266,12 @@ const AuthScreen = ({ onAuthSuccess, initialSkipSplash = true }) => {
 
             {/* 6 Connected Feature Pills with Hover Tooltips */}
             {/* 1. Top Left: Bank Sync */}
-            <div className="stage-pill pill-pos-1 bob-1">
-              <div className="pill-content">
-                <Zap size={14} color="#00e5ff" strokeWidth={2.4} />
-                <span className="pill-text">Bank Sync</span>
+            <div className="stage-pill pill-pos-1">
+              <div className="pill-bob bob-1">
+                <div className="pill-content">
+                  <Zap size={14} color="#00e5ff" strokeWidth={2.4} />
+                  <span className="pill-text">Bank Sync</span>
+                </div>
               </div>
               <div className="pill-tooltip tooltip-bottom tooltip-left">
                 Automatic multi-bank sync &amp; real-time transaction fetching.
@@ -277,10 +279,12 @@ const AuthScreen = ({ onAuthSuccess, initialSkipSplash = true }) => {
             </div>
 
             {/* 2. Top Right: Reconciliation */}
-            <div className="stage-pill pill-pos-2 bob-2">
-              <div className="pill-content">
-                <BarChart2 size={14} color="#00e5ff" strokeWidth={2.4} />
-                <span className="pill-text">Reconciliation</span>
+            <div className="stage-pill pill-pos-2">
+              <div className="pill-bob bob-2">
+                <div className="pill-content">
+                  <BarChart2 size={14} color="#00e5ff" strokeWidth={2.4} />
+                  <span className="pill-text">Reconciliation</span>
+                </div>
               </div>
               <div className="pill-tooltip tooltip-bottom tooltip-right">
                 One-click ledger balancing between cash and bank statements.
@@ -288,10 +292,12 @@ const AuthScreen = ({ onAuthSuccess, initialSkipSplash = true }) => {
             </div>
 
             {/* 3. Middle Right: UPI Transactions */}
-            <div className="stage-pill pill-pos-3 bob-3">
-              <div className="pill-content">
-                <Smartphone size={14} color="#00e5ff" strokeWidth={2.4} />
-                <span className="pill-text">UPI Transactions</span>
+            <div className="stage-pill pill-pos-3">
+              <div className="pill-bob bob-3">
+                <div className="pill-content">
+                  <Smartphone size={14} color="#00e5ff" strokeWidth={2.4} />
+                  <span className="pill-text">UPI Transactions</span>
+                </div>
               </div>
               <div className="pill-tooltip tooltip-top tooltip-right">
                 Live UPI tracking with instant merchant categorization.
@@ -299,10 +305,12 @@ const AuthScreen = ({ onAuthSuccess, initialSkipSplash = true }) => {
             </div>
 
             {/* 4. Bottom Right: Cash Wallet */}
-            <div className="stage-pill pill-pos-4 bob-4">
-              <div className="pill-content">
-                <Coins size={14} color="#00e5ff" strokeWidth={2.4} />
-                <span className="pill-text">Cash Wallet</span>
+            <div className="stage-pill pill-pos-4">
+              <div className="pill-bob bob-4">
+                <div className="pill-content">
+                  <Coins size={14} color="#00e5ff" strokeWidth={2.4} />
+                  <span className="pill-text">Cash Wallet</span>
+                </div>
               </div>
               <div className="pill-tooltip tooltip-top tooltip-right">
                 Physical cash spend tracking &amp; daily balance updates.
@@ -310,10 +318,12 @@ const AuthScreen = ({ onAuthSuccess, initialSkipSplash = true }) => {
             </div>
 
             {/* 5. Bottom Left: Budget Goals */}
-            <div className="stage-pill pill-pos-5 bob-5">
-              <div className="pill-content">
-                <Target size={14} color="#00e5ff" strokeWidth={2.4} />
-                <span className="pill-text">Budget Goals</span>
+            <div className="stage-pill pill-pos-5">
+              <div className="pill-bob bob-5">
+                <div className="pill-content">
+                  <Target size={14} color="#00e5ff" strokeWidth={2.4} />
+                  <span className="pill-text">Budget Goals</span>
+                </div>
               </div>
               <div className="pill-tooltip tooltip-top tooltip-left">
                 Monthly budget thresholds with predictive spend alerts.
@@ -321,10 +331,12 @@ const AuthScreen = ({ onAuthSuccess, initialSkipSplash = true }) => {
             </div>
 
             {/* 6. Middle Left: Spend Insights */}
-            <div className="stage-pill pill-pos-6 bob-6">
-              <div className="pill-content">
-                <PieChart size={14} color="#00e5ff" strokeWidth={2.4} />
-                <span className="pill-text">Spend Insights</span>
+            <div className="stage-pill pill-pos-6">
+              <div className="pill-bob bob-6">
+                <div className="pill-content">
+                  <PieChart size={14} color="#00e5ff" strokeWidth={2.4} />
+                  <span className="pill-text">Spend Insights</span>
+                </div>
               </div>
               <div className="pill-tooltip tooltip-top tooltip-left">
                 Visual trend breakdown &amp; recurring category analytics.
