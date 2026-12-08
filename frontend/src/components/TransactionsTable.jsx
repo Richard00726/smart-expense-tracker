@@ -449,12 +449,12 @@ const TransactionsTable = ({
           <table style={{ borderCollapse: 'separate', borderSpacing: 0 }}>
             <thead style={{ position: 'sticky', top: 0, zIndex: 20 }}>
               <tr>
-                <th style={{ width: '140px', minWidth: '125px', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Date</th>
+                <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Date</th>
                 <th style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Particulars & Payee</th>
-                <th style={{ width: '170px', minWidth: '155px', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Category</th>
-                <th style={{ width: '150px', minWidth: '130px', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Ref / UTR</th>
-                <th style={{ width: '130px', minWidth: '110px', textAlign: 'center', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Type</th>
-                <th style={{ width: '150px', minWidth: '130px', textAlign: 'right', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Amount</th>
+                <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Category</th>
+                <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Ref / UTR</th>
+                <th style={{ textAlign: 'center', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Type</th>
+                <th style={{ textAlign: 'right', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Amount</th>
               </tr>
             </thead>
             <tbody>
@@ -507,7 +507,7 @@ const TransactionsTable = ({
                   </td>
                   <td 
                     className={`amount-val ${tx.type === 'credit' ? 'amount-pos' : 'amount-neg'}`}
-                    style={{ whiteSpace: 'nowrap', textAlign: 'right', minWidth: '130px' }}
+                    style={{ whiteSpace: 'nowrap', textAlign: 'right' }}
                   >
                     <span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
                       {tx.type === 'credit' ? '+' : '-'}{getCurrency()}{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -524,14 +524,14 @@ const TransactionsTable = ({
           <table style={{ borderCollapse: 'separate', borderSpacing: 0 }}>
             <thead style={{ position: 'sticky', top: 0, zIndex: 20 }}>
               <tr>
-                <th style={{ width: '140px', minWidth: '125px', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Date</th>
-                {!shouldHideWallet && <th style={{ width: '110px', minWidth: '90px', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Wallet</th>}
+                <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Date</th>
+                {!shouldHideWallet && <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Wallet</th>}
                 <th style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Particulars & Payee</th>
-                {!shouldHideCategory && <th style={{ width: '170px', minWidth: '155px', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Category</th>}
-                {!shouldHideRef && <th style={{ width: '150px', minWidth: '130px', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Ref / UTR</th>}
-                <th style={{ width: '130px', minWidth: '110px', textAlign: 'center', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Type</th>
-                <th style={{ width: '150px', minWidth: '130px', textAlign: 'right', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Amount</th>
-                {!hideActions && <th style={{ textAlign: 'center', width: '80px', minWidth: '80px', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Action</th>}
+                {!shouldHideCategory && <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Category</th>}
+                {!shouldHideRef && <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Ref / UTR</th>}
+                <th style={{ textAlign: 'center', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Type</th>
+                <th style={{ textAlign: 'right', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Amount</th>
+                {!hideActions && <th style={{ textAlign: 'center', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Action</th>}
               </tr>
             </thead>
             <tbody>
@@ -609,7 +609,7 @@ const TransactionsTable = ({
                     </td>
                     <td 
                       className={`amount-val ${tx.type === 'credit' ? 'amount-pos' : 'amount-neg'}`}
-                      style={{ whiteSpace: 'nowrap', textAlign: 'right', minWidth: '130px' }}
+                      style={{ whiteSpace: 'nowrap', textAlign: 'right' }}
                     >
                       <span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
                         {tx.type === 'credit' ? '+' : '-'}{getCurrency()}{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
