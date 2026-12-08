@@ -126,11 +126,11 @@ export default function SystemStatusOverlay() {
 
   if (showUpdate) {
     return (
-      <div style={{
+      <div className="system-update-toast" style={{
         position: 'fixed',
         bottom: '24px',
-        right: '24px',
-        left: '24px',
+        right: '16px',
+        left: '16px',
         maxWidth: '440px',
         margin: '0 auto',
         zIndex: 99999,
@@ -138,10 +138,11 @@ export default function SystemStatusOverlay() {
         backdropFilter: 'blur(20px)',
         border: '1px solid rgba(99, 102, 241, 0.35)',
         borderRadius: '18px',
-        padding: '20px',
+        padding: 'clamp(14px, 3vw, 20px)',
         boxShadow: '0 20px 40px -10px rgba(0, 0, 0, 0.5), 0 0 25px rgba(99, 102, 241, 0.25)',
         color: '#f8fafc',
-        animation: 'slideUp 0.3s ease-out'
+        animation: 'slideUp 0.3s ease-out',
+        boxSizing: 'border-box'
       }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -193,7 +194,7 @@ export default function SystemStatusOverlay() {
           </p>
         )}
 
-        <div style={{ display: 'flex', gap: '10px' }}>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <a
             href={status.downloadUrl || 'https://github.com/Richard00726/smart-expense-tracker/releases/download/v2.0.0/Smart-Expense-Tracker.apk'}
             target="_blank"

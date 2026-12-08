@@ -7,9 +7,11 @@ export const isNative = typeof window !== 'undefined' && (
   window.location.hostname === 'localhost' && window.location.port === ''
 );
 
+const isLocalhostWeb = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname);
+
 export const API_URL = isNative
   ? 'https://cash-upi-backend.onrender.com/api'
-  : (import.meta.env.VITE_API_URL || 'http://localhost:5000/api');
+  : (import.meta.env.VITE_API_URL || (isLocalhostWeb ? 'http://localhost:5000/api' : 'https://cash-upi-backend.onrender.com/api'));
 
 const api = axios.create({
   baseURL: API_URL,

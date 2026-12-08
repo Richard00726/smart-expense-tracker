@@ -743,7 +743,7 @@ const TransactionsTable = ({
               {startIndex + 1}–{endIndex} of {totalEntries} entries
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <span>Rows</span>
                 <select
@@ -835,7 +835,7 @@ const TransactionsTable = ({
             <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem', lineHeight: '1.6' }}>
               No worries! Deleting this will safely reverse the amount back to your wallet balance.
             </p>
-            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
+            <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
               <button 
                 className="btn" 
                 style={{ background: 'var(--empty-state-bg)', color: 'var(--text-primary)' }} 
@@ -859,7 +859,7 @@ const TransactionsTable = ({
 
       {editingTx && createPortal(
         <div className="modal-overlay">
-          <div className="modal-content glass animate-fade-in" style={{ padding: 0, maxWidth: '500px', width: '100%' }}>
+          <div className="modal-content glass animate-fade-in" style={{ padding: 0, maxWidth: '500px', width: 'calc(100% - 1.5rem)', maxHeight: '90dvh', overflowY: 'auto' }}>
             <TransactionForm 
               editData={editingTx}
               type={editingTx.type}

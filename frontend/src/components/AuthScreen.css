@@ -8,32 +8,34 @@
 
 /* Fullscreen Split Canvas */
 .split-page-wrapper {
-  width: 100vw;
-  height: 100vh;
-  max-height: 100vh;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: row;
   background: #061224;
-  overflow: hidden;
+  overflow-x: hidden;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   box-sizing: border-box;
 }
 
 /* ==========================================================================
-   LEFT PANEL (58%): Vertically Centered Architecture Hub
+   LEFT PANEL (~58%): In-Flow Top Logo, Centered Architecture Hub & Footer
    ========================================================================== */
 .split-left-panel {
-  flex: 0 0 58%;
-  width: 58%;
-  height: 100vh;
+  flex: 1 1 58%;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
   background: #061224;
-  padding: 2.25rem 3.5rem;
+  padding: clamp(1.25rem, 2.8vw, 2.25rem) clamp(1.5rem, 3.8vw, 3.5rem);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: clamp(0.85rem, 2vh, 1.75rem);
   position: relative;
   overflow: hidden;
   color: #ffffff;
@@ -57,8 +59,8 @@
 /* Ambient Radial Glow Behind Center Hub */
 .left-ambient-glow {
   position: absolute;
-  width: 650px;
-  height: 650px;
+  width: min(650px, 85%);
+  aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(0, 229, 255, 0.14) 0%, rgba(2, 132, 199, 0.06) 50%, transparent 70%);
   filter: blur(70px);
@@ -69,22 +71,22 @@
   transform: translate(-50%, -50%);
 }
 
-/* Top Brand Logo (Pinned Top Left) */
+/* Top Brand Logo (In-Flow so it can NEVER overlap hero headline) */
 .split-logo-block {
-  position: absolute;
-  top: 2.25rem;
-  left: 3.5rem;
+  position: relative;
   z-index: 20;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  align-self: flex-start;
+  flex-shrink: 0;
   user-select: none;
   cursor: pointer;
 }
 
 .split-logo-title {
   margin: 0;
-  font-size: 1.6rem;
+  font-size: clamp(1.25rem, 1.8vw, 1.6rem);
   font-weight: 800;
   color: #ffffff;
   letter-spacing: -0.02em;
@@ -92,7 +94,7 @@
 }
 
 .split-logo-swoosh {
-  width: 150px;
+  width: clamp(115px, 12vw, 150px);
   margin-top: 0.2rem;
   margin-bottom: 0.25rem;
 }
@@ -100,7 +102,7 @@
 .split-logo-tracker {
   display: flex;
   gap: 0.5rem;
-  font-size: 0.6rem;
+  font-size: clamp(0.52rem, 0.7vw, 0.6rem);
   font-weight: 700;
   letter-spacing: 0.4em;
   color: #94a3b8;
@@ -112,28 +114,28 @@
 .split-left-center-flow {
   width: 100%;
   max-width: 680px;
+  margin: auto;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
   position: relative;
   z-index: 10;
-  margin-top: 1.5rem;
 }
 
-/* Hero Value Proposition: Headline Continued directly as requested */
+/* Hero Value Proposition */
 .split-hero-block {
   width: 100%;
-  margin-bottom: 1.5rem;
+  margin-bottom: clamp(0.75rem, 2.2vh, 1.5rem);
   text-align: left;
 }
 
 .split-hero-title {
-  margin: 0 0 0.65rem 0;
-  font-size: clamp(1.85rem, 2.4vw, 2.4rem);
+  margin: 0 0 0.5rem 0;
+  font-size: clamp(1.35rem, 2.35vw, 2.4rem);
   font-weight: 800;
   color: #ffffff;
-  line-height: 1.2;
+  line-height: 1.18;
   letter-spacing: -0.025em;
 }
 
@@ -143,36 +145,39 @@
 
 .split-hero-desc {
   margin: 0;
-  font-size: 0.94rem;
+  font-size: clamp(0.82rem, 1.05vw, 0.94rem);
   color: #94a3b8;
-  line-height: 1.55;
+  line-height: 1.5;
   max-width: 600px;
 }
 
 /* ==========================================================================
-   CONSTELLATION ARCHITECTURE STAGE (680x360 Canvas, True Center)
+   CONSTELLATION ARCHITECTURE STAGE (Fluid 680:360 Canvas, True Center)
    ========================================================================== */
 .constellation-stage {
   position: relative;
   z-index: 10;
   width: 100%;
-  max-width: 680px;
-  height: 360px;
+  max-width: min(680px, 108vh);
+  aspect-ratio: 680 / 360;
+  height: auto;
   margin: 0 auto;
   flex-shrink: 0;
+  container-type: inline-size;
 }
 
 /* Ambient Radial Glow */
 .hub-ambient {
   position: absolute;
-  width: 280px;
-  height: 280px;
+  width: 41%;
+  aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(0, 229, 255, 0.32) 0%, rgba(2, 132, 199, 0.16) 45%, transparent 70%);
   filter: blur(40px);
   pointer-events: none;
-  top: 40px;
-  left: 200px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   z-index: 2;
 }
 
@@ -219,14 +224,15 @@
   100% { stroke-dashoffset: -520; }
 }
 
-/* Center Circular Hub with Space in "Smart Expense" (Prominent 110px Diameter) */
+/* Center Circular Hub (Proportionally Centered & Scaled) */
 .hub-center-container {
   position: absolute;
-  left: 340px;
-  top: 180px;
+  left: 50%;
+  top: 50%;
   transform: translate(-50%, -50%);
-  width: 110px;
-  height: 110px;
+  width: 16.18%;
+  aspect-ratio: 1;
+  height: auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -238,8 +244,8 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 126px;
-  height: 126px;
+  width: 114.5%;
+  height: 114.5%;
   border-radius: 50%;
   border: 2px dashed #00e5ff;
   box-shadow: 0 0 28px rgba(0, 229, 255, 0.55);
@@ -258,8 +264,8 @@
 }
 
 .hub-center-circle {
-  width: 110px;
-  height: 110px;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   background: #030914;
   border: 1.5px solid rgba(0, 229, 255, 0.5);
@@ -268,7 +274,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 0.6rem;
+  padding: 8%;
+  box-sizing: border-box;
   text-align: center;
   cursor: pointer;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
@@ -283,7 +290,7 @@
 }
 
 .hub-center-title {
-  font-size: 13px;
+  font-size: clamp(7px, 1.9cqw, 13px);
   font-weight: 800;
   color: #ffffff;
   letter-spacing: -0.01em;
@@ -292,10 +299,10 @@
 }
 
 .hub-center-subtitle {
-  font-size: 10.5px;
+  font-size: clamp(5.5px, 1.55cqw, 10.5px);
   font-weight: 700;
   color: #00e5ff;
-  margin-top: 4px;
+  margin-top: 2px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -309,9 +316,9 @@
 .pill-content {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.52rem 0.95rem;
-  border-radius: 14px;
+  gap: clamp(0.32rem, 0.6vw, 0.55rem);
+  padding: clamp(0.3rem, 0.65vw, 0.52rem) clamp(0.55rem, 1.05vw, 0.95rem);
+  border-radius: clamp(9px, 1.1vw, 14px);
   background: rgba(10, 25, 47, 0.94);
   border: 1px solid rgba(0, 229, 255, 0.38);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
@@ -329,7 +336,7 @@
 }
 
 .pill-text {
-  font-size: 0.82rem;
+  font-size: clamp(0.66rem, 0.9vw, 0.82rem);
   font-weight: 600;
   color: #f1f5f9;
   white-space: nowrap;
@@ -389,13 +396,13 @@
   transform: translateY(0);
 }
 
-/* Exact Coordinates on 680x360 Canvas */
-.pill-pos-1 { top: 25px; left: 45px; }       /* Bank Sync */
-.pill-pos-2 { top: 25px; right: 45px; }      /* Reconciliation */
-.pill-pos-3 { top: 161px; right: 8px; }      /* UPI Transactions */
-.pill-pos-4 { bottom: 25px; right: 45px; }   /* Cash Wallet */
-.pill-pos-5 { bottom: 25px; left: 45px; }    /* Budget Goals */
-.pill-pos-6 { top: 161px; left: 8px; }       /* Spend Insights */
+/* Proportional Percentage Coordinates on 680x360 Canvas */
+.pill-pos-1 { top: 6.9%; left: 6.6%; }       /* Bank Sync */
+.pill-pos-2 { top: 6.9%; right: 6.6%; }      /* Reconciliation */
+.pill-pos-3 { top: 44.5%; right: 1.2%; }     /* UPI Transactions */
+.pill-pos-4 { bottom: 6.9%; right: 6.6%; }   /* Cash Wallet */
+.pill-pos-5 { bottom: 6.9%; left: 6.6%; }    /* Budget Goals */
+.pill-pos-6 { top: 44.5%; left: 1.2%; }      /* Spend Insights */
 
 /* Floating Bob Animations */
 .bob-1 { animation: floatBob 5.0s ease-in-out infinite 0.1s; }
@@ -410,28 +417,28 @@
   50% { transform: translateY(-4px); }
 }
 
-/* Left Footer (Pinned Bottom Left) */
+/* Left Footer (In-Flow Bottom Left) */
 .split-left-footer {
-  position: absolute;
-  bottom: 1.75rem;
-  left: 3.5rem;
+  position: relative;
   z-index: 20;
   font-size: 0.75rem;
   color: #64748b;
+  flex-shrink: 0;
+  text-align: left;
 }
 
 /* ==========================================================================
-   RIGHT PANEL (42%): Pure White Full-Width Canvas (Matching Left Side)
+   RIGHT PANEL (~42%): Pure White Full-Height Auth Panel
    ========================================================================== */
 .split-right-panel {
-  flex: 0 0 42%;
-  width: 42%;
-  height: 100vh;
+  flex: 0 0 clamp(380px, 42%, 580px);
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
   background: #ffffff;
-  padding: 3rem 4.5rem;
+  padding: clamp(1.5rem, 3.2vw, 3rem) clamp(1.5rem, 3.8vw, 4.25rem);
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
   position: relative;
   box-sizing: border-box;
@@ -444,10 +451,11 @@
   display: none;
 }
 
-/* Form Container inside Right Panel: Takes full available width comfortably */
+/* Form Container inside Right Panel: Centered cleanly with margin: auto 0 (safe scrolling on short viewports) */
 .split-form-inner {
   width: 100%;
   max-width: 470px;
+  margin: auto 0;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -456,13 +464,13 @@
 
 /* Header */
 .auth-header-block {
-  margin-bottom: 2rem;
+  margin-bottom: clamp(1.25rem, 2.5vh, 2rem);
   text-align: left;
 }
 
 .auth-header-title {
   margin: 0;
-  font-size: 2.35rem;
+  font-size: clamp(1.75rem, 2.5vw, 2.35rem);
   font-weight: 800;
   color: #0f172a;
   letter-spacing: -0.03em;
@@ -470,8 +478,8 @@
 }
 
 .auth-header-subtitle {
-  margin: 0.5rem 0 0 0;
-  font-size: 1.05rem;
+  margin: 0.45rem 0 0 0;
+  font-size: clamp(0.92rem, 1.15vw, 1.05rem);
   color: #64748b;
   font-weight: 400;
   line-height: 1.5;
@@ -483,8 +491,9 @@
   border-radius: 12px;
   font-size: 0.92rem;
   line-height: 1.45;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.1rem;
   text-align: left;
+  word-break: break-word;
 }
 
 .auth-alert-error {
@@ -503,19 +512,19 @@
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: clamp(0.9rem, 1.8vh, 1.25rem);
   width: 100%;
 }
 
 .auth-field-group {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.4rem;
   text-align: left;
 }
 
 .auth-field-label {
-  font-size: 0.96rem;
+  font-size: clamp(0.88rem, 1vw, 0.96rem);
   font-weight: 600;
   color: #334155;
   letter-spacing: 0.01em;
@@ -540,11 +549,11 @@
 
 .auth-input {
   width: 100%;
-  padding: 0.92rem 1.15rem;
+  padding: clamp(0.76rem, 1.4vh, 0.92rem) 1.15rem;
   background: #f8fafc;
   border: 1.5px solid #cbd5e1;
   border-radius: 12px;
-  font-size: 1.04rem;
+  font-size: 1rem;
   font-weight: 500;
   color: #0f172a;
   outline: none;
@@ -590,7 +599,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.95rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.92rem;
   margin-top: 0.1rem;
 }
 
@@ -602,7 +613,7 @@
   font-weight: 500;
   cursor: pointer;
   user-select: none;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
 }
 
 .auth-checkbox {
@@ -618,7 +629,7 @@
   border: none;
   color: #0284c7;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   cursor: pointer;
   padding: 0;
   transition: color 0.2s ease;
@@ -632,10 +643,10 @@
 /* Gradient Pill Submit Button */
 .auth-submit-btn {
   width: 100%;
-  padding: 1.02rem 1.4rem;
+  padding: clamp(0.85rem, 1.5vh, 1.02rem) 1.4rem;
   background: linear-gradient(90deg, #00c4cc 0%, #0284c7 50%, #2563eb 100%);
   color: #ffffff;
-  font-size: 1.06rem;
+  font-size: 1.04rem;
   font-weight: 700;
   border: none;
   border-radius: 12px;
@@ -646,7 +657,7 @@
   gap: 0.6rem;
   box-shadow: 0 8px 20px -3px rgba(0, 196, 204, 0.35);
   transition: all 0.22s ease;
-  margin-top: 0.45rem;
+  margin-top: 0.35rem;
 }
 
 .auth-submit-btn:hover:not(:disabled) {
@@ -664,10 +675,10 @@
 /* Footer / Switch Mode Section */
 .auth-footer {
   text-align: center;
-  margin-top: 1.85rem;
-  padding-top: 1.25rem;
+  margin-top: clamp(1.15rem, 2.5vh, 1.85rem);
+  padding-top: clamp(0.85rem, 1.8vh, 1.25rem);
   border-top: 1px solid #f1f5f9;
-  font-size: 0.98rem;
+  font-size: 0.95rem;
   color: #64748b;
 }
 
@@ -676,7 +687,7 @@
   border: none;
   color: #0284c7;
   font-weight: 700;
-  font-size: 0.98rem;
+  font-size: 0.95rem;
   cursor: pointer;
   padding: 0;
   margin-left: 0.4rem;
@@ -694,15 +705,80 @@
 
 .auth-copyright {
   text-align: center;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: #94a3b8;
-  margin-top: 0.95rem;
+  margin-top: 0.75rem;
 }
 
 /* ==========================================================================
-   RESPONSIVE DESIGN (Mobile & Tablet)
-   - On screens <= 960px, hide the left side completely as requested.
-   - The right side auth form expands to a clean, full-width responsive view.
+   SHORT VIEWPORT / LAPTOP REFINEMENTS (e.g., 1366x768, 1280x650, 995x468)
+   ========================================================================== */
+@media (max-height: 680px) and (min-width: 961px) {
+  .split-left-panel {
+    padding: 0.85rem clamp(1.25rem, 3vw, 2.5rem);
+    gap: 0.5rem;
+  }
+
+  .split-hero-block {
+    margin-bottom: 0.55rem;
+  }
+
+  .split-hero-title {
+    font-size: clamp(1.2rem, 1.95vw, 1.7rem);
+    margin-bottom: 0.25rem;
+  }
+
+  .split-hero-desc {
+    font-size: 0.8rem;
+    line-height: 1.38;
+  }
+
+  .constellation-stage {
+    max-width: min(620px, 80vh);
+  }
+}
+
+@media (max-height: 540px) and (min-width: 961px) {
+  .split-right-panel {
+    padding: 1rem clamp(1.25rem, 3vw, 3rem);
+  }
+
+  .auth-header-block {
+    margin-bottom: 0.85rem;
+  }
+
+  .auth-header-title {
+    font-size: 1.65rem;
+  }
+
+  .auth-form {
+    gap: 0.65rem;
+  }
+
+  .auth-input {
+    padding: 0.65rem 1rem;
+  }
+
+  .auth-input.has-left-icon {
+    padding-left: 2.75rem;
+  }
+
+  .auth-input.has-right-icon {
+    padding-right: 2.75rem;
+  }
+
+  .auth-submit-btn {
+    padding: 0.72rem 1.2rem;
+  }
+
+  .auth-footer {
+    margin-top: 0.85rem;
+    padding-top: 0.65rem;
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (Mobile & Tablet <= 960px)
    ========================================================================== */
 @media (max-width: 960px) {
   .split-page-wrapper {
@@ -725,7 +801,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    margin-bottom: 2rem;
+    margin-bottom: 1.75rem;
     cursor: pointer;
     user-select: none;
   }
@@ -756,19 +832,18 @@
     padding-left: 2px;
   }
 
-  /* Right panel becomes full viewport width clean mobile layout */
+  /* Right panel becomes full viewport width clean mobile/tablet layout */
   .split-right-panel {
     flex: 1 1 100%;
     width: 100%;
     min-height: 100vh;
     min-height: 100dvh;
     height: auto;
-    padding: 3rem 2rem;
+    padding: 2.25rem 2rem;
     border-left: none;
     background: #ffffff;
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
     box-sizing: border-box;
   }
@@ -776,14 +851,13 @@
   .split-form-inner {
     width: 100%;
     max-width: 440px;
-    margin: 0 auto;
+    margin: auto 0;
   }
 }
 
 @media (max-width: 480px) {
   .split-right-panel {
-    padding: 2.25rem 1.25rem 2rem 1.25rem;
-    justify-content: flex-start;
+    padding: 1.75rem 1.25rem 1.75rem 1.25rem;
   }
 
   .auth-mobile-logo-title {
@@ -795,24 +869,24 @@
   }
 
   .auth-mobile-logo-block {
-    margin-bottom: 1.6rem;
+    margin-bottom: 1.4rem;
   }
 
   .auth-header-block {
-    margin-bottom: 1.65rem;
+    margin-bottom: 1.35rem;
   }
 
   .auth-header-title {
-    font-size: 1.95rem;
+    font-size: 1.75rem;
   }
 
   .auth-header-subtitle {
-    font-size: 0.95rem;
+    font-size: 0.92rem;
   }
 
   .auth-input {
-    font-size: 1rem;
-    padding: 0.88rem 1rem;
+    font-size: 16px;
+    padding: 0.85rem 1rem;
   }
 
   .auth-input.has-left-icon {
@@ -824,18 +898,13 @@
   }
 
   .auth-submit-btn {
-    padding: 0.95rem 1.25rem;
-    font-size: 1.02rem;
+    padding: 0.92rem 1.25rem;
+    font-size: 1rem;
+    min-height: 46px;
   }
 
-  .auth-options-row {
-    font-size: 0.88rem;
-  }
-
-  .auth-checkbox-label {
-    font-size: 0.88rem;
-  }
-
+  .auth-options-row,
+  .auth-checkbox-label,
   .auth-link-btn {
     font-size: 0.88rem;
   }

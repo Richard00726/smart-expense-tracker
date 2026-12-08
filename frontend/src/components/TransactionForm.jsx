@@ -276,7 +276,7 @@ const TransactionForm = ({ onTransactionComplete, type, onTypeChange, hideToggle
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: '1rem' }}>
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
           {editData && (
             <button
               type="button"
@@ -304,7 +304,7 @@ const TransactionForm = ({ onTransactionComplete, type, onTypeChange, hideToggle
           <div className={`toast-overlay ${toast.type}`}></div>
           <div className={`toast-notification ${toast.type}`}>
             {toast.type === 'error' ? <AlertCircle size={20} /> : <PartyPopper size={20} />}
-            <span style={{ whiteSpace: 'nowrap' }}>{toast.message}</span>
+            <span>{toast.message}</span>
           </div>
         </>,
         document.body

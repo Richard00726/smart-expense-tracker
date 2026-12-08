@@ -25,12 +25,12 @@ const PrivacyPolicy = ({ onBack }) => {
         </button>
       )}
 
-      <div className="data-card glass" style={{ padding: '2.5rem', borderRadius: '16px' }}>
+      <div className="data-card glass" style={{ padding: 'clamp(1.15rem, 3.5vw, 2.5rem)', borderRadius: '16px', overflowWrap: 'anywhere' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: 'rgba(99,102,241,0.15)', color: '#818cf8', border: '1px solid rgba(99,102,241,0.3)', padding: '0.25rem 0.65rem', borderRadius: '20px', fontSize: '0.8rem', fontWeight: 600, marginBottom: '1rem' }}>
           <ShieldCheck size={14} /> Official Policy
         </div>
 
-        <h1 style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
+        <h1 style={{ fontSize: 'clamp(1.45rem, 3vw, 2rem)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
           Privacy Policy
         </h1>
         <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.75rem' }}>

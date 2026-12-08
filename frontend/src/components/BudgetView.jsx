@@ -228,7 +228,7 @@ const BudgetView = ({ transactions: initialTransactions }) => {
 
   return (
     <div className="budget-view animate-fade-in">
-      <div className="data-card glass" style={{ padding: '2.5rem', position: 'relative', overflow: 'hidden' }}>
+      <div className="data-card glass" style={{ padding: 'clamp(1rem, 3vw, 2.5rem)', position: 'relative', overflow: 'hidden' }}>
         <div style={{
           position: 'absolute',
           top: '-50%',
@@ -245,7 +245,7 @@ const BudgetView = ({ transactions: initialTransactions }) => {
           <div className="budget-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
             <div className="budget-title-area">
               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.5rem', flexWrap: 'wrap' }}>
-                <h2 style={{ fontSize: '1.75rem', fontWeight: '700', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.75rem', margin: 0 }}>
+                <h2 style={{ fontSize: 'clamp(1.3rem, 2.4vw, 1.75rem)', fontWeight: '700', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.75rem', margin: 0 }}>
                   <Target className="text-accent-primary" size={28} />
                   {getTitle()}
                 </h2>
@@ -311,19 +311,19 @@ const BudgetView = ({ transactions: initialTransactions }) => {
               </p>
 
               {isEditing ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--card-bg)', padding: '0.5rem 1rem', borderRadius: '12px', border: '1px solid var(--accent-primary)', margin: '0 auto', width: 'max-content' }}>
-                  <span style={{ fontSize: '1.5rem', fontWeight: '600', color: 'var(--text-primary)' }}>{currency}</span>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '0.5rem', background: 'var(--card-bg)', padding: '0.5rem 0.85rem', borderRadius: '12px', border: '1px solid var(--accent-primary)', margin: '0 auto', width: '100%', maxWidth: '340px', boxSizing: 'border-box' }}>
+                  <span style={{ fontSize: '1.35rem', fontWeight: '600', color: 'var(--text-primary)' }}>{currency}</span>
                   <input
                     type="number"
                     value={tempLimit || ''}
                     onChange={(e) => setTempLimit(Number(e.target.value))}
                     className="form-control"
-                    style={{ padding: '0.5rem', width: '150px', fontSize: '1.5rem', fontWeight: '600', border: 'none', background: 'transparent', outline: 'none' }}
+                    style={{ padding: '0.5rem', flex: '1 1 110px', minWidth: 0, width: 'auto', fontSize: '1.35rem', fontWeight: '600', border: 'none', background: 'transparent', outline: 'none' }}
                     autoFocus
                     placeholder="e.g. 1000"
                     onKeyDown={(e) => e.key === 'Enter' && handleSaveLimit()}
                   />
-                  <button onClick={handleSaveLimit} disabled={loading} className="btn btn-primary" style={{ padding: '0.5rem 1.5rem' }}>
+                  <button onClick={handleSaveLimit} disabled={loading} className="btn btn-primary" style={{ padding: '0.5rem 1.25rem' }}>
                     Save
                   </button>
                 </div>
@@ -376,8 +376,8 @@ const BudgetView = ({ transactions: initialTransactions }) => {
                 )}
               </div>
 
-              <div style={{ marginBottom: '2.5rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem', fontWeight: '600' }}>
+              <div style={{ marginBottom: '2rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.75rem', fontWeight: '600' }}>
                   <span style={{ color: 'var(--text-secondary)' }}>Current Budget Usage</span>
                   <span style={{ color: isOverBudget ? 'var(--danger)' : 'var(--text-primary)' }}>
                     {currency}{currentExpenses.toLocaleString()} <span style={{ color: 'var(--text-secondary)', fontWeight: '400', fontSize: '0.9em' }}>/ {currency}{(limit || 0).toLocaleString()}</span>
@@ -397,11 +397,11 @@ const BudgetView = ({ transactions: initialTransactions }) => {
                 </div>
               </div>
 
-              <div className="budget-stats-grid" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem', marginBottom: '3rem' }}>
+              <div className="budget-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '1.25rem', marginBottom: '2rem' }}>
                 <div style={{
                   background: isOverBudget ? 'rgba(239, 68, 68, 0.05)' : 'rgba(16, 185, 129, 0.05)',
                   border: `1px solid ${isOverBudget ? 'rgba(239, 68, 68, 0.2)' : 'rgba(16, 185, 129, 0.2)'}`,
-                  padding: '1.5rem',
+                  padding: 'clamp(1rem, 2.5vw, 1.5rem)',
                   borderRadius: '16px',
                   display: 'flex',
                   alignItems: 'center',
@@ -427,9 +427,9 @@ const BudgetView = ({ transactions: initialTransactions }) => {
               </div>
 
               {pieChartData.length > 0 && (
-                <div className="budget-charts-grid" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
+                <div className="budget-charts-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 'clamp(1rem, 2.5vw, 2rem)' }}>
                   
-                  <div style={{ background: 'var(--empty-state-bg)', padding: '1.5rem', borderRadius: '16px', border: '1px solid var(--card-border)' }}>
+                  <div style={{ background: 'var(--empty-state-bg)', padding: 'clamp(1rem, 2.5vw, 1.5rem)', borderRadius: '16px', border: '1px solid var(--card-border)', minWidth: 0 }}>
                     <h3 style={{ fontSize: '1.1rem', fontWeight: '600', marginBottom: '1.5rem', color: 'var(--text-primary)', textAlign: 'center' }}>Expenses by Category</h3>
                     <div style={{ height: '250px' }}>
                       <ResponsiveContainer width="100%" height="100%">
@@ -462,7 +462,7 @@ const BudgetView = ({ transactions: initialTransactions }) => {
                     </div>
                   </div>
 
-                  <div style={{ background: 'var(--empty-state-bg)', padding: '1.5rem', borderRadius: '16px', border: '1px solid var(--card-border)' }}>
+                  <div style={{ background: 'var(--empty-state-bg)', padding: 'clamp(1rem, 2.5vw, 1.5rem)', borderRadius: '16px', border: '1px solid var(--card-border)', minWidth: 0 }}>
                     <h3 style={{ fontSize: '1.1rem', fontWeight: '600', marginBottom: '1.5rem', color: 'var(--text-primary)', textAlign: 'center' }}>Budget Overview</h3>
                     <div style={{ height: '250px' }}>
                       <ResponsiveContainer width="100%" height="100%">
@@ -473,7 +473,7 @@ const BudgetView = ({ transactions: initialTransactions }) => {
                             ...(totalUnfilteredExpenses > currentExpenses ? [{ name: 'Excluded', Excluded: totalUnfilteredExpenses - currentExpenses, fill: '#64748B' }] : [])
                           ]}
                           layout="vertical"
-                          margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+                          margin={{ top: 5, right: isMobile ? 12 : 30, left: isMobile ? 4 : 20, bottom: 5 }}
                         >
                           <XAxis type="number" hide />
                           <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} style={{ fill: 'var(--text-secondary)', fontSize: '0.85rem' }} width={70} />

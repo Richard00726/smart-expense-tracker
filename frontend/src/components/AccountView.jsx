@@ -222,70 +222,70 @@ const AccountView = ({ theme, toggleTheme, onLogout, currentUser }) => {
           
           <div 
             className="data-card glass animate-fade-in" 
-            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '1rem', padding: '1.5rem', transition: 'all 0.2s ease' }}
+            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 'clamp(0.75rem, 2vw, 1rem)', padding: 'clamp(1rem, 2.5vw, 1.5rem)', transition: 'all 0.2s ease' }}
             onClick={() => setActiveSetting('profile')}
             onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'}
             onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}
           >
-            <div style={{ background: 'rgba(59, 130, 246, 0.1)', padding: '1rem', borderRadius: '50%', color: 'var(--accent-primary)' }}>
+            <div style={{ background: 'rgba(59, 130, 246, 0.1)', padding: 'clamp(0.75rem, 2vw, 1rem)', borderRadius: '50%', color: 'var(--accent-primary)', flexShrink: 0 }}>
               <User size={24} />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <h3 style={{ margin: '0 0 0.25rem 0', color: 'var(--text-primary)' }}>Profile Settings</h3>
               <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Update your username, email, and currency</p>
             </div>
-            <ChevronRight size={20} color="var(--text-secondary)" />
+            <ChevronRight size={20} color="var(--text-secondary)" style={{ flexShrink: 0 }} />
           </div>
 
           <div 
             className="data-card glass animate-fade-in" 
-            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '1rem', padding: '1.5rem', transition: 'all 0.2s ease', animationDelay: '0.1s' }}
+            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 'clamp(0.75rem, 2vw, 1rem)', padding: 'clamp(1rem, 2.5vw, 1.5rem)', transition: 'all 0.2s ease', animationDelay: '0.1s' }}
             onClick={() => setActiveSetting('preferences')}
             onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'}
             onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}
           >
-            <div style={{ background: 'rgba(16, 185, 129, 0.1)', padding: '1rem', borderRadius: '50%', color: 'var(--success)' }}>
+            <div style={{ background: 'rgba(16, 185, 129, 0.1)', padding: 'clamp(0.75rem, 2vw, 1rem)', borderRadius: '50%', color: 'var(--success)', flexShrink: 0 }}>
               <Sun size={24} />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <h3 style={{ margin: '0 0 0.25rem 0', color: 'var(--text-primary)' }}>App Preferences</h3>
               <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Customize your app experience and themes</p>
             </div>
-            <ChevronRight size={20} color="var(--text-secondary)" />
+            <ChevronRight size={20} color="var(--text-secondary)" style={{ flexShrink: 0 }} />
           </div>
 
           <div 
             className="data-card glass animate-fade-in" 
-            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '1rem', padding: '1.5rem', transition: 'all 0.2s ease', animationDelay: '0.2s' }}
+            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 'clamp(0.75rem, 2vw, 1rem)', padding: 'clamp(1rem, 2.5vw, 1.5rem)', transition: 'all 0.2s ease', animationDelay: '0.2s' }}
             onClick={() => setActiveSetting('security')}
             onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'}
             onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}
           >
-            <div style={{ background: 'rgba(245, 158, 11, 0.1)', padding: '1rem', borderRadius: '50%', color: '#f59e0b' }}>
+            <div style={{ background: 'rgba(245, 158, 11, 0.1)', padding: 'clamp(0.75rem, 2vw, 1rem)', borderRadius: '50%', color: '#f59e0b', flexShrink: 0 }}>
               <Lock size={24} />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <h3 style={{ margin: '0 0 0.25rem 0', color: 'var(--text-primary)' }}>Security</h3>
               <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Update your password and secure your account</p>
             </div>
-            <ChevronRight size={20} color="var(--text-secondary)" />
+            <ChevronRight size={20} color="var(--text-secondary)" style={{ flexShrink: 0 }} />
           </div>
 
           <div 
             className="data-card glass animate-fade-in" 
-            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '1rem', padding: '1.5rem', transition: 'all 0.2s ease', animationDelay: '0.25s' }}
+            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 'clamp(0.75rem, 2vw, 1rem)', padding: 'clamp(1rem, 2.5vw, 1.5rem)', transition: 'all 0.2s ease', animationDelay: '0.25s' }}
             onClick={() => setActiveSetting('updates')}
             onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'}
             onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}
           >
-            <div style={{ background: 'rgba(59, 130, 246, 0.1)', padding: '1rem', borderRadius: '50%', color: '#3b82f6' }}>
+            <div style={{ background: 'rgba(59, 130, 246, 0.1)', padding: 'clamp(0.75rem, 2vw, 1rem)', borderRadius: '50%', color: '#3b82f6', flexShrink: 0 }}>
               <RefreshCw size={24} />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <h3 style={{ margin: '0 0 0.25rem 0', color: 'var(--text-primary)' }}>App Version & Updates</h3>
               <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Check for mobile updates & direct APK download</p>
             </div>
-            <ChevronRight size={20} color="var(--text-secondary)" />
+            <ChevronRight size={20} color="var(--text-secondary)" style={{ flexShrink: 0 }} />
           </div>
 
           <a
@@ -293,36 +293,36 @@ const AccountView = ({ theme, toggleTheme, onLogout, currentUser }) => {
             target="_blank"
             rel="noopener noreferrer"
             className="data-card glass animate-fade-in"
-            style={{ textDecoration: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '1rem', padding: '1.5rem', transition: 'all 0.2s ease', animationDelay: '0.3s' }}
+            style={{ textDecoration: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 'clamp(0.75rem, 2vw, 1rem)', padding: 'clamp(1rem, 2.5vw, 1.5rem)', transition: 'all 0.2s ease', animationDelay: '0.3s' }}
             onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'}
             onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}
           >
-            <div style={{ background: 'rgba(99, 102, 241, 0.1)', padding: '1rem', borderRadius: '50%', color: '#818cf8' }}>
+            <div style={{ background: 'rgba(99, 102, 241, 0.1)', padding: 'clamp(0.75rem, 2vw, 1rem)', borderRadius: '50%', color: '#818cf8', flexShrink: 0 }}>
               <ShieldCheck size={24} />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <h3 style={{ margin: '0 0 0.25rem 0', color: 'var(--text-primary)' }}>Privacy Policy</h3>
               <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Read our data protection and Google Limited Use policy</p>
             </div>
-            <ChevronRight size={20} color="var(--text-secondary)" />
+            <ChevronRight size={20} color="var(--text-secondary)" style={{ flexShrink: 0 }} />
           </a>
 
 
           <div
             className="data-card glass animate-fade-in"
-            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '1rem', padding: '1.5rem', border: '1px solid rgba(239, 68, 68, 0.2)', transition: 'all 0.2s ease', animationDelay: '0.4s' }}
+            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 'clamp(0.75rem, 2vw, 1rem)', padding: 'clamp(1rem, 2.5vw, 1.5rem)', border: '1px solid rgba(239, 68, 68, 0.2)', transition: 'all 0.2s ease', animationDelay: '0.4s' }}
             onClick={() => setActiveSetting('danger')}
             onMouseOver={e => e.currentTarget.style.transform = 'translateY(-2px)'}
             onMouseOut={e => e.currentTarget.style.transform = 'translateY(0)'}
           >
-            <div style={{ background: 'rgba(239, 68, 68, 0.1)', padding: '1rem', borderRadius: '50%', color: 'var(--danger)' }}>
+            <div style={{ background: 'rgba(239, 68, 68, 0.1)', padding: 'clamp(0.75rem, 2vw, 1rem)', borderRadius: '50%', color: 'var(--danger)', flexShrink: 0 }}>
               <AlertTriangle size={24} />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <h3 style={{ margin: '0 0 0.25rem', color: 'var(--danger)' }}>Danger Zone</h3>
               <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Permanently delete your account and data</p>
             </div>
-            <ChevronRight size={20} color="var(--text-secondary)" />
+            <ChevronRight size={20} color="var(--text-secondary)" style={{ flexShrink: 0 }} />
           </div>
 
         </div>
@@ -334,14 +334,14 @@ const AccountView = ({ theme, toggleTheme, onLogout, currentUser }) => {
       {activeSetting === 'profile' && (
         <div className="animate-fade-in">
           {renderBackButton()}
-          <div className="data-card glass" style={{ display: 'flex', flexWrap: 'wrap', gap: '3rem', alignItems: 'center' }}>
-            <div style={{ flex: '1 1 400px' }}>
-              <div className="data-header">
+          <div className="data-card glass" style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(1.25rem, 3vw, 3rem)', alignItems: 'center', padding: 'clamp(1rem, 2.5vw, 1.5rem)' }}>
+            <div style={{ flex: '1 1 min(100%, 340px)', minWidth: 0 }}>
+              <div className="data-header" style={{ paddingLeft: 0, paddingRight: 0, paddingTop: 0, marginBottom: '1.25rem' }}>
                 <h3><User size={20} className="text-accent-primary" /> Profile Settings</h3>
               </div>
               <form onSubmit={handleProfileUpdate} style={{ maxWidth: '500px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', marginBottom: '2rem' }}>
-                  <div style={{ position: 'relative', width: '90px', height: '90px', borderRadius: '50%', overflow: 'hidden', background: 'var(--empty-state-bg)', border: '2px solid var(--card-border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '1.25rem', marginBottom: '1.75rem' }}>
+                  <div style={{ position: 'relative', width: '90px', height: '90px', borderRadius: '50%', overflow: 'hidden', background: 'var(--empty-state-bg)', border: '2px solid var(--card-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     {profile.profileImage ? (
                       <img src={profile.profileImage} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     ) : (
@@ -401,7 +401,7 @@ const AccountView = ({ theme, toggleTheme, onLogout, currentUser }) => {
                     <option value="£">£ (GBP)</option>
                   </select>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.85rem', marginTop: '2rem' }}>
                   <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                     Member since {new Date(profile.createdAt).toLocaleDateString()}
                   </span>
@@ -411,7 +411,7 @@ const AccountView = ({ theme, toggleTheme, onLogout, currentUser }) => {
                 </div>
               </form>
             </div>
-            <div style={{ flex: '1 1 300px', display: 'flex', justifyContent: 'center' }}>
+            <div style={{ flex: '1 1 min(100%, 260px)', display: 'flex', justifyContent: 'center', minWidth: 0 }}>
               <img src={profileIllustration} alt="Profile Settings" style={{ width: '100%', maxWidth: '350px', borderRadius: '16px', boxShadow: '0 20px 40px rgba(0,0,0,0.3)', border: '1px solid var(--card-border)' }} />
             </div>
           </div>
@@ -422,14 +422,14 @@ const AccountView = ({ theme, toggleTheme, onLogout, currentUser }) => {
       {activeSetting === 'preferences' && (
         <div className="animate-fade-in">
           {renderBackButton()}
-          <div className="data-card glass" style={{ display: 'flex', flexWrap: 'wrap', gap: '3rem', alignItems: 'center' }}>
-            <div style={{ flex: '1 1 400px' }}>
-              <div className="data-header">
+          <div className="data-card glass" style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(1.25rem, 3vw, 3rem)', alignItems: 'center', padding: 'clamp(1rem, 2.5vw, 1.5rem)' }}>
+            <div style={{ flex: '1 1 min(100%, 340px)', minWidth: 0 }}>
+              <div className="data-header" style={{ paddingLeft: 0, paddingRight: 0, paddingTop: 0, marginBottom: '1.25rem' }}>
                 <h3><Sun size={20} className="text-success" /> App Preferences</h3>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '500px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: 'var(--empty-state-bg)', borderRadius: '8px' }}>
-                  <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', padding: '1rem', background: 'var(--empty-state-bg)', borderRadius: '8px' }}>
+                  <div style={{ minWidth: 0 }}>
                     <h4 style={{ margin: '0 0 0.25rem 0', color: 'var(--text-primary)' }}>Theme Preference</h4>
                     <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Toggle between dark and light mode.</p>
                   </div>
@@ -437,37 +437,41 @@ const AccountView = ({ theme, toggleTheme, onLogout, currentUser }) => {
                     type="button"
                     onClick={toggleTheme}
                     className="action-btn"
-                    style={{ background: 'var(--card-bg)', padding: '0.75rem', borderRadius: '50%', color: 'var(--text-primary)' }}
+                    style={{ background: 'var(--card-bg)', padding: '0.75rem', borderRadius: '50%', color: 'var(--text-primary)', flexShrink: 0 }}
                   >
                     {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
                   </button>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: 'var(--empty-state-bg)', borderRadius: '8px' }}>
-                  <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', padding: '1rem', background: 'var(--empty-state-bg)', borderRadius: '8px' }}>
+                  <div style={{ minWidth: 0 }}>
                     <h4 style={{ margin: '0 0 0.25rem 0', color: 'var(--text-primary)' }}>Privacy Mode</h4>
                     <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Hide sensitive balances on dashboard.</p>
                   </div>
-                  <ToggleSwitch checked={privacyMode} onChange={handleTogglePrivacy} />
+                  <div style={{ flexShrink: 0 }}>
+                    <ToggleSwitch checked={privacyMode} onChange={handleTogglePrivacy} />
+                  </div>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: 'var(--empty-state-bg)', borderRadius: '8px' }}>
-                  <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', padding: '1rem', background: 'var(--empty-state-bg)', borderRadius: '8px' }}>
+                  <div style={{ minWidth: 0 }}>
                     <h4 style={{ margin: '0 0 0.25rem 0', color: 'var(--text-primary)' }}>Email Notifications</h4>
                     <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Receive weekly spending digests.</p>
                   </div>
-                  <ToggleSwitch checked={emailNotifs} onChange={setEmailNotifs} />
+                  <div style={{ flexShrink: 0 }}>
+                    <ToggleSwitch checked={emailNotifs} onChange={setEmailNotifs} />
+                  </div>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: 'var(--empty-state-bg)', borderRadius: '8px' }}>
-                  <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', padding: '1rem', background: 'var(--empty-state-bg)', borderRadius: '8px' }}>
+                  <div style={{ minWidth: 0 }}>
                     <h4 style={{ margin: '0 0 0.25rem 0', color: 'var(--text-primary)' }}>Data Export</h4>
                     <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Download all your transactions as CSV.</p>
                   </div>
                   <button 
                     type="button"
                     className="btn"
-                    style={{ background: 'var(--card-bg)', color: 'var(--text-primary)', border: '1px solid var(--card-border)' }}
+                    style={{ background: 'var(--card-bg)', color: 'var(--text-primary)', border: '1px solid var(--card-border)', flexShrink: 0 }}
                     onClick={() => showToast('Data export started. Check your downloads.', 'success')}
                   >
                     Export
@@ -475,7 +479,7 @@ const AccountView = ({ theme, toggleTheme, onLogout, currentUser }) => {
                 </div>
               </div>
             </div>
-            <div style={{ flex: '1 1 300px', display: 'flex', justifyContent: 'center' }}>
+            <div style={{ flex: '1 1 min(100%, 260px)', display: 'flex', justifyContent: 'center', minWidth: 0 }}>
               <img src={preferencesIllustration} alt="App Preferences" style={{ width: '100%', maxWidth: '350px', borderRadius: '16px', boxShadow: '0 20px 40px rgba(0,0,0,0.3)', border: '1px solid var(--card-border)' }} />
             </div>
           </div>
@@ -486,9 +490,9 @@ const AccountView = ({ theme, toggleTheme, onLogout, currentUser }) => {
       {activeSetting === 'security' && (
         <div className="animate-fade-in">
           {renderBackButton()}
-          <div className="data-card glass" style={{ display: 'flex', flexWrap: 'wrap', gap: '3rem', alignItems: 'center' }}>
-            <div style={{ flex: '1 1 400px' }}>
-              <div className="data-header">
+          <div className="data-card glass" style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(1.25rem, 3vw, 3rem)', alignItems: 'center', padding: 'clamp(1rem, 2.5vw, 1.5rem)' }}>
+            <div style={{ flex: '1 1 min(100%, 340px)', minWidth: 0 }}>
+              <div className="data-header" style={{ paddingLeft: 0, paddingRight: 0, paddingTop: 0, marginBottom: '1.25rem' }}>
                 <h3><Lock size={20} className="text-warning" style={{ color: '#f59e0b' }} /> Security</h3>
               </div>
               <form onSubmit={handlePasswordChange} style={{ maxWidth: '500px' }}>
@@ -531,7 +535,7 @@ const AccountView = ({ theme, toggleTheme, onLogout, currentUser }) => {
                 </div>
               </form>
             </div>
-            <div style={{ flex: '1 1 300px', display: 'flex', justifyContent: 'center' }}>
+            <div style={{ flex: '1 1 min(100%, 260px)', display: 'flex', justifyContent: 'center', minWidth: 0 }}>
               <img src={securityIllustration} alt="Security" style={{ width: '100%', maxWidth: '350px', borderRadius: '16px', boxShadow: '0 20px 40px rgba(0,0,0,0.3)', border: '1px solid var(--card-border)' }} />
             </div>
           </div>
@@ -542,9 +546,9 @@ const AccountView = ({ theme, toggleTheme, onLogout, currentUser }) => {
       {activeSetting === 'danger' && (
         <div className="animate-fade-in">
           {renderBackButton()}
-          <div className="data-card glass" style={{ border: '1px solid rgba(239, 68, 68, 0.3)', display: 'flex', flexWrap: 'wrap', gap: '3rem', alignItems: 'center' }}>
-            <div style={{ flex: '1 1 400px' }}>
-              <div className="data-header">
+          <div className="data-card glass" style={{ border: '1px solid rgba(239, 68, 68, 0.3)', display: 'flex', flexWrap: 'wrap', gap: 'clamp(1.25rem, 3vw, 3rem)', alignItems: 'center', padding: 'clamp(1rem, 2.5vw, 1.5rem)' }}>
+            <div style={{ flex: '1 1 min(100%, 340px)', minWidth: 0 }}>
+              <div className="data-header" style={{ paddingLeft: 0, paddingRight: 0, paddingTop: 0, marginBottom: '1.25rem' }}>
                 <h3 style={{ color: 'var(--danger)' }}><AlertTriangle size={20} /> Danger Zone</h3>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
@@ -599,7 +603,7 @@ const AccountView = ({ theme, toggleTheme, onLogout, currentUser }) => {
                 </div>
               </div>
             </div>
-            <div style={{ flex: '1 1 300px', display: 'flex', justifyContent: 'center' }}>
+            <div style={{ flex: '1 1 min(100%, 260px)', display: 'flex', justifyContent: 'center', minWidth: 0 }}>
               <img src={dangerIllustration} alt="Danger Zone" style={{ width: '100%', maxWidth: '350px', borderRadius: '16px', boxShadow: '0 20px 40px rgba(0,0,0,0.3)', border: '1px solid var(--card-border)' }} />
             </div>
           </div>
@@ -610,12 +614,12 @@ const AccountView = ({ theme, toggleTheme, onLogout, currentUser }) => {
       {activeSetting === 'updates' && (
         <div className="animate-fade-in">
           {renderBackButton()}
-          <div className="data-card glass" style={{ maxWidth: '620px', margin: '0 auto', padding: '2rem' }}>
-            <div className="data-header" style={{ marginBottom: '1.5rem' }}>
+          <div className="data-card glass" style={{ maxWidth: '620px', margin: '0 auto', padding: 'clamp(1rem, 3vw, 2rem)' }}>
+            <div className="data-header" style={{ marginBottom: '1.5rem', paddingLeft: 0, paddingRight: 0, paddingTop: 0 }}>
               <h3><Smartphone size={22} className="text-accent-primary" /> App Version & Updates</h3>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.25rem', background: 'var(--bg-card)', borderRadius: '12px', border: '1px solid var(--border)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', padding: '1rem 1.25rem', background: 'var(--bg-card)', borderRadius: '12px', border: '1px solid var(--border)' }}>
                 <div>
                   <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '1rem' }}>Smart Expense Tracker</div>
                   <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Mobile Android Edition</div>
@@ -689,7 +693,7 @@ const AccountView = ({ theme, toggleTheme, onLogout, currentUser }) => {
               <span><strong>Note:</strong> All your transactions, ledger history, and balances will stay 100% safe. Only the sync connection is deleted.</span>
             </div>
 
-            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
+            <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
               <button 
                 type="button"
                 className="btn" 
@@ -723,7 +727,7 @@ const AccountView = ({ theme, toggleTheme, onLogout, currentUser }) => {
             <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem', lineHeight: '1.6' }}>
               Are you absolutely sure you want to delete your account? This action cannot be undone and you will lose all your data.
             </p>
-            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
+            <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
               <button 
                 type="button"
                 className="btn" 
@@ -750,7 +754,7 @@ const AccountView = ({ theme, toggleTheme, onLogout, currentUser }) => {
           <div className={`toast-overlay ${toast.type}`}></div>
           <div className={`toast-notification ${toast.type}`}>
             {toast.type === 'success' ? <Check size={20} /> : <X size={20} />}
-            <span style={{ whiteSpace: 'nowrap' }}>{toast.message}</span>
+            <span>{toast.message}</span>
           </div>
         </>,
         document.body

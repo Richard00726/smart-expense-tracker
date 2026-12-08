@@ -1620,12 +1620,10 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
             <p style={{ color: 'var(--text-secondary)' }}>No spending recorded for this period.</p>
           </div>
         ) : (
-          <div className="analysis-charts-container" style={{ padding: isMobile ? '0.75rem 0.85rem' : '1.5rem', width: '100%', boxSizing: 'border-box' }}>
+          <div className="analysis-charts-container" style={{ padding: 'clamp(0.75rem, 2.2vw, 1.5rem)', width: '100%', boxSizing: 'border-box' }}>
             <div
               className="charts-grid analysis-charts-grid"
               style={{
-                display: 'grid',
-                gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, minmax(0, 1fr))',
                 gap: isMobile ? '16px' : '20px',
                 alignItems: 'stretch',
                 margin: 0,
@@ -1637,12 +1635,11 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
               <div
                 className="chart-wrapper analysis-hero-card"
                 style={{
-                  gridColumn: isMobile ? 'span 1' : '1 / -1',
                   width: '100%',
                   background: 'var(--bg-card-subtle)',
                   border: '1px solid var(--card-border)',
                   borderRadius: '14px',
-                  padding: '16px',
+                  padding: 'clamp(12px, 2vw, 16px)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
@@ -1672,6 +1669,7 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
                         animation: 'tooltipPop 0.15s ease-out',
                         display: 'inline-flex',
                         alignItems: 'center',
+                        flexWrap: 'wrap',
                         gap: '6px'
                       }}>
                         <span>{spendingTimelineHover.fullDate || spendingTimelineHover.label}:</span>
@@ -2422,12 +2420,10 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
             <p style={{ color: 'var(--text-secondary)' }}>No income recorded for this period.</p>
           </div>
         ) : (
-          <div className="analysis-charts-container" style={{ padding: isMobile ? '0.75rem 0.85rem' : '1.5rem', width: '100%', boxSizing: 'border-box' }}>
+          <div className="analysis-charts-container" style={{ padding: 'clamp(0.75rem, 2.2vw, 1.5rem)', width: '100%', boxSizing: 'border-box' }}>
             <div
               className="charts-grid analysis-charts-grid"
               style={{
-                display: 'grid',
-                gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, minmax(0, 1fr))',
                 gap: isMobile ? '16px' : '20px',
                 alignItems: 'stretch',
                 margin: 0,
@@ -2439,12 +2435,11 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
               <div
                 className="chart-wrapper analysis-hero-card"
                 style={{
-                  gridColumn: isMobile ? 'span 1' : '1 / -1',
                   width: '100%',
                   background: 'var(--bg-card-subtle)',
                   border: '1px solid var(--card-border)',
                   borderRadius: '14px',
-                  padding: '16px',
+                  padding: 'clamp(12px, 2vw, 16px)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
@@ -2474,6 +2469,7 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
                         animation: 'tooltipPop 0.15s ease-out',
                         display: 'inline-flex',
                         alignItems: 'center',
+                        flexWrap: 'wrap',
                         gap: '6px'
                       }}>
                         <span>{incomeTimelineHover.fullDate || incomeTimelineHover.label}:</span>

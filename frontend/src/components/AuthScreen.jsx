@@ -546,8 +546,8 @@ const AuthScreen = ({ onAuthSuccess, initialSkipSplash = true }) => {
 
               {step === 2 && (
                 <>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.95rem', color: '#64748b' }}>
-                    <span>Sending code to: <strong>{formData.email}</strong></span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', fontSize: '0.92rem', color: '#64748b' }}>
+                    <span style={{ wordBreak: 'break-word' }}>Sending code to: <strong>{formData.email}</strong></span>
                     <button 
                       type="button" 
                       onClick={() => { setStep(1); generateMathChallenge(); }}
@@ -671,8 +671,8 @@ const AuthScreen = ({ onAuthSuccess, initialSkipSplash = true }) => {
 
               {step === 2 && (
                 <>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.95rem', color: '#64748b' }}>
-                    <span>Code sent to: <strong>{formData.email}</strong></span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', fontSize: '0.92rem', color: '#64748b' }}>
+                    <span style={{ wordBreak: 'break-word' }}>Code sent to: <strong>{formData.email}</strong></span>
                     <button 
                       type="button" 
                       onClick={() => setStep(1)}
