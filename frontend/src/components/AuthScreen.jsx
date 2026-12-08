@@ -235,22 +235,22 @@ const AuthScreen = ({ onAuthSuccess, initialSkipSplash = true }) => {
               </defs>
 
               {/* 1. Large Outer Ellipse: Base track + Rotating flowing dashes */}
-              <ellipse cx="340" cy="180" rx="240" ry="125" stroke="rgba(56, 189, 248, 0.22)" strokeWidth="1.2" fill="none" />
-              <ellipse cx="340" cy="180" rx="240" ry="125" stroke="#00e5ff" strokeWidth="1.6" strokeDasharray="10 16" className="outer-ellipse-flow" />
+              <ellipse cx="340" cy="180" rx="252" ry="132" stroke="rgba(56, 189, 248, 0.22)" strokeWidth="1.2" fill="none" />
+              <ellipse cx="340" cy="180" rx="252" ry="132" stroke="#00e5ff" strokeWidth="1.6" strokeDasharray="10 16" className="outer-ellipse-flow" />
 
-              {/* 2. Symmetrical Radiating Connecting Lines to exact centers of the 6 Pills on the ellipse */}
-              {/* Top Left -> Bank Sync (196, 80) */}
-              <line x1="340" y1="180" x2="196" y2="80" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line-rev" />
-              {/* Top Right -> Reconciliation (484, 80) */}
-              <line x1="340" y1="180" x2="484" y2="80" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line" />
-              {/* Middle Right -> UPI Transactions (580, 180) */}
-              <line x1="340" y1="180" x2="580" y2="180" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line" />
-              {/* Bottom Right -> Cash Wallet (484, 280) */}
-              <line x1="340" y1="180" x2="484" y2="280" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line-rev" />
-              {/* Bottom Left -> Budget Goals (196, 280) */}
-              <line x1="340" y1="180" x2="196" y2="280" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line" />
-              {/* Middle Left -> Spend Insights (100, 180) */}
-              <line x1="340" y1="180" x2="100" y2="180" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line-rev" />
+              {/* 2. Symmetrical Radiating Connecting Lines to exact centers of the 6 Equal Pills on the ellipse */}
+              {/* Top Left -> Bank Sync (189, 74) */}
+              <line x1="340" y1="180" x2="189" y2="74" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line-rev" />
+              {/* Top Right -> Reconciliation (491, 74) */}
+              <line x1="340" y1="180" x2="491" y2="74" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line" />
+              {/* Middle Right -> UPI Transactions (592, 180) */}
+              <line x1="340" y1="180" x2="592" y2="180" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line" />
+              {/* Bottom Right -> Cash Wallet (491, 286) */}
+              <line x1="340" y1="180" x2="491" y2="286" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line-rev" />
+              {/* Bottom Left -> Budget Goals (189, 286) */}
+              <line x1="340" y1="180" x2="189" y2="286" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line" />
+              {/* Middle Left -> Spend Insights (88, 180) */}
+              <line x1="340" y1="180" x2="88" y2="180" stroke="url(#cyanLineGrad)" strokeWidth="1.6" className="flow-line-rev" />
             </svg>
 
             {/* Central Circular Hub: Exactly ONE Single Spinning Circle Line + Static Content */}

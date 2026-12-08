@@ -86,7 +86,7 @@
 
 .split-logo-title {
   margin: 0;
-  font-size: clamp(1.25rem, 1.8vw, 1.6rem);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
   font-weight: 800;
   color: #ffffff;
   letter-spacing: -0.02em;
@@ -131,8 +131,8 @@
 }
 
 .split-hero-title {
-  margin: 0 0 0.5rem 0;
-  font-size: clamp(1.35rem, 2.35vw, 2.4rem);
+  margin: 0 0 0.55rem 0;
+  font-size: clamp(1.5rem, 2.6vw, 2.55rem);
   font-weight: 800;
   color: #ffffff;
   line-height: 1.18;
@@ -145,10 +145,10 @@
 
 .split-hero-desc {
   margin: 0;
-  font-size: clamp(0.82rem, 1.05vw, 0.94rem);
+  font-size: clamp(0.88rem, 1.15vw, 1.02rem);
   color: #94a3b8;
   line-height: 1.5;
-  max-width: 600px;
+  max-width: 620px;
 }
 
 /* ==========================================================================
@@ -158,7 +158,7 @@
   position: relative;
   z-index: 10;
   width: 100%;
-  max-width: min(680px, 108vh);
+  max-width: min(680px, 118vh);
   aspect-ratio: 680 / 360;
   height: auto;
   margin: 0 auto;
@@ -230,7 +230,7 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 16.18%;
+  width: 18.2%;
   aspect-ratio: 1;
   height: auto;
   display: flex;
@@ -290,7 +290,7 @@
 }
 
 .hub-center-title {
-  font-size: clamp(7px, 1.9cqw, 13px);
+  font-size: clamp(9.5px, 2.15cqw, 14.5px);
   font-weight: 800;
   color: #ffffff;
   letter-spacing: -0.01em;
@@ -299,15 +299,15 @@
 }
 
 .hub-center-subtitle {
-  font-size: clamp(5.5px, 1.55cqw, 10.5px);
+  font-size: clamp(7.5px, 1.65cqw, 11.2px);
   font-weight: 700;
   color: #00e5ff;
-  margin-top: 2px;
+  margin-top: 3px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-/* 6 Connected Feature Pills — Dead-Centered on Exact Ellipse Nodes */
+/* 6 Connected Feature Pills — Equal Size & Dead-Centered on Exact Ellipse Nodes */
 .stage-pill {
   position: absolute;
   z-index: 15;
@@ -319,11 +319,15 @@
 }
 
 .pill-content {
+  width: clamp(112px, 24.8cqw, 170px);
+  min-height: clamp(32px, 6.2cqw, 44px);
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  gap: clamp(0.32rem, 0.7cqw, 0.55rem);
-  padding: clamp(0.3rem, 0.75cqw, 0.52rem) clamp(0.55rem, 1.3cqw, 0.95rem);
-  border-radius: clamp(9px, 1.5cqw, 14px);
+  justify-content: center;
+  gap: clamp(0.32rem, 0.9cqw, 0.55rem);
+  padding: clamp(0.35rem, 1cqw, 0.58rem) clamp(0.5rem, 1.3cqw, 0.85rem);
+  border-radius: clamp(10px, 1.6cqw, 14px);
   background: rgba(10, 25, 47, 0.94);
   border: 1px solid rgba(0, 229, 255, 0.38);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
@@ -334,6 +338,12 @@
   user-select: none;
 }
 
+.pill-content svg {
+  width: clamp(12px, 2.1cqw, 15px);
+  height: clamp(12px, 2.1cqw, 15px);
+  flex-shrink: 0;
+}
+
 .stage-pill:hover .pill-content {
   transform: scale(1.05);
   border-color: #00e5ff;
@@ -341,7 +351,7 @@
 }
 
 .pill-text {
-  font-size: clamp(0.64rem, 1.15cqw, 0.82rem);
+  font-size: clamp(10.5px, 2cqw, 13.8px);
   font-weight: 600;
   color: #f1f5f9;
   white-space: nowrap;
@@ -401,13 +411,13 @@
   transform: translateY(0);
 }
 
-/* Exact Symmetrical Coordinates on 680x360 Ellipse (cx=340, cy=180, rx=240, ry=125) */
-.pill-pos-1 { top: 22.22%; left: 28.82%; }   /* Bank Sync (196, 80) */
-.pill-pos-2 { top: 22.22%; left: 71.18%; }   /* Reconciliation (484, 80) */
-.pill-pos-3 { top: 50%;    left: 85.29%; }   /* UPI Transactions (580, 180) */
-.pill-pos-4 { top: 77.78%; left: 71.18%; }   /* Cash Wallet (484, 280) */
-.pill-pos-5 { top: 77.78%; left: 28.82%; }   /* Budget Goals (196, 280) */
-.pill-pos-6 { top: 50%;    left: 14.71%; }   /* Spend Insights (100, 180) */
+/* Exact Symmetrical Coordinates on 680x360 Ellipse (cx=340, cy=180, rx=252, ry=132) */
+.pill-pos-1 { top: 20.67%; left: 27.76%; }   /* Bank Sync (189, 74) */
+.pill-pos-2 { top: 20.67%; left: 72.24%; }   /* Reconciliation (491, 74) */
+.pill-pos-3 { top: 50%;    left: 87.06%; }   /* UPI Transactions (592, 180) */
+.pill-pos-4 { top: 79.33%; left: 72.24%; }   /* Cash Wallet (491, 286) */
+.pill-pos-5 { top: 79.33%; left: 27.76%; }   /* Budget Goals (189, 286) */
+.pill-pos-6 { top: 50%;    left: 12.94%; }   /* Spend Insights (88, 180) */
 
 /* Floating Bob Animations */
 .bob-1 { animation: floatBob 5.0s ease-in-out infinite 0.1s; }
@@ -720,30 +730,34 @@
    ========================================================================== */
 @media (max-height: 680px) and (min-width: 961px) {
   .split-left-panel {
-    padding: 0.85rem clamp(1.25rem, 3vw, 2.5rem);
-    gap: 0.5rem;
+    padding: 0.9rem clamp(1.25rem, 3vw, 2.5rem);
+    gap: 0.55rem;
   }
 
   .split-hero-block {
-    margin-bottom: 0.55rem;
+    margin-bottom: 0.6rem;
   }
 
   .split-hero-title {
-    font-size: clamp(1.2rem, 1.95vw, 1.7rem);
-    margin-bottom: 0.25rem;
+    font-size: clamp(1.3rem, 2.15vw, 1.95rem);
+    margin-bottom: 0.3rem;
   }
 
   .split-hero-desc {
-    font-size: 0.8rem;
-    line-height: 1.38;
+    font-size: 0.85rem;
+    line-height: 1.4;
   }
 
   .constellation-stage {
-    max-width: min(620px, 80vh);
+    max-width: min(680px, 102vh);
   }
 }
 
 @media (max-height: 540px) and (min-width: 961px) {
+  .constellation-stage {
+    max-width: min(620px, 84vh);
+  }
+
   .split-right-panel {
     padding: 1rem clamp(1.25rem, 3vw, 3rem);
   }
