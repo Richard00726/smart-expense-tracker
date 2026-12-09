@@ -3590,12 +3590,14 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
                     >
                       <defs>
                         <linearGradient id="flowIncomeGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
-                          <stop offset="95%" stopColor="#10b981" stopOpacity={0.02} />
+                          <stop offset="0%" stopColor="#10b981" stopOpacity={0.22} />
+                          <stop offset="65%" stopColor="#34d399" stopOpacity={0.06} />
+                          <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
                         </linearGradient>
                         <linearGradient id="flowSpendGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#ef4444" stopOpacity={0.35} />
-                          <stop offset="95%" stopColor="#ef4444" stopOpacity={0.02} />
+                          <stop offset="0%" stopColor="#f43f5e" stopOpacity={0.12} />
+                          <stop offset="65%" stopColor="#fb7185" stopOpacity={0.03} />
+                          <stop offset="100%" stopColor="#f43f5e" stopOpacity={0} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--card-border)" opacity={0.6} />
