@@ -500,7 +500,7 @@ const TransactionsTable = ({
                         {tx.aiDescription}
                       </span>
                     ) : (
-                      <span style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>—</span>
+                      <span style={{ color: 'var(--text-muted)', fontSize: '0.78rem', display: 'block', textAlign: 'center' }}>—</span>
                     )}
                   </td>
                   <td style={{ whiteSpace: 'nowrap', padding: '0.65rem 0.55rem' }}>
