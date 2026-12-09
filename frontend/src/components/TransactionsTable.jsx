@@ -451,6 +451,7 @@ const TransactionsTable = ({
               <tr>
                 <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Date</th>
                 <th style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Particulars & Payee</th>
+                <th style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Description</th>
                 <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Category</th>
                 <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Ref / UTR</th>
                 <th style={{ textAlign: 'center', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Type</th>
@@ -478,10 +479,19 @@ const TransactionsTable = ({
                     <span className="payee-title">
                       {tx.counterparty || tx.note || 'Bank Transaction'}
                     </span>
-                    {(tx.aiDescription || (tx.note && tx.note !== tx.counterparty)) && (
-                      <span className="payee-subtitle" title={tx.note || ''}>
-                        {tx.aiDescription || tx.note}
+                    {tx.note && tx.note !== tx.counterparty && (
+                      <span className="payee-subtitle">
+                        {tx.note}
                       </span>
+                    )}
+                  </td>
+                  <td style={{ maxWidth: '220px' }}>
+                    {tx.aiDescription ? (
+                      <span className="payee-subtitle" style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', lineHeight: 1.35 }}>
+                        {tx.aiDescription}
+                      </span>
+                    ) : (
+                      <span style={{ color: 'var(--text-muted)' }}>—</span>
                     )}
                   </td>
                   <td style={{ whiteSpace: 'nowrap' }}>
