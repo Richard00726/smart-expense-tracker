@@ -185,6 +185,125 @@ const buildTimelineData = (txList, filterType, filterValue) => {
   return days;
 };
 
+const buildFlowTimelineData = (txList, filterType, filterValue, walletFilter = 'all') => {
+  if (!Array.isArray(txList) || txList.length === 0) return [];
+
+  const applyTxToBucket = (bucket, t) => {
+    const amt = Number(t.amount || 0);
+    const isCredit = t.type === 'credit' || t.type === 'income';
+    const isCash = t.wallet === 'Cash';
+    bucket.count += 1;
+    if (isCredit) {
+      if (isCash) bucket.cashIn += amt;
+      else bucket.upiIn += amt;
+    } else {
+      if (isCash) bucket.cashOut += amt;
+      else bucket.upiOut += amt;
+    }
+  };
+
+  const finalizeBucket = (bucket) => {
+    let income = bucket.cashIn + bucket.upiIn;
+    let spend = bucket.cashOut + bucket.upiOut;
+    if (walletFilter === 'Cash') {
+      income = bucket.cashIn;
+      spend = bucket.cashOut;
+    } else if (walletFilter === 'UPI') {
+      income = bucket.upiIn;
+      spend = bucket.upiOut;
+    }
+    return {
+      ...bucket,
+      income,
+      spend,
+      net: income - spend
+    };
+  };
+
+  const makeEmpty = (key, label, fullDate, isMonth) => ({
+    key,
+    label,
+    fullDate,
+    income: 0,
+    spend: 0,
+    net: 0,
+    cashIn: 0,
+    cashOut: 0,
+    upiIn: 0,
+    upiOut: 0,
+    count: 0,
+    isMonth
+  });
+
+  let year, month;
+  if (filterType === 'month' && filterValue && filterValue.includes('-')) {
+    const parts = filterValue.split('-');
+    year = parseInt(parts[0], 10);
+    month = parseInt(parts[1], 10);
+  } else if (filterType === 'year' && filterValue) {
+    const y = parseInt(filterValue, 10);
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const buckets = months.map((m) => makeEmpty(m, m, `${m} ${y}`, true));
+    txList.forEach(t => {
+      const d = parseTxDate(t.date || t.txnDate);
+      if (!d) return;
+      const mIdx = d.getMonth();
+      if (mIdx >= 0 && mIdx < 12) applyTxToBucket(buckets[mIdx], t);
+    });
+    return buckets.map(finalizeBucket);
+  } else {
+    const dates = txList
+      .map(t => parseTxDate(t.date || t.txnDate))
+      .filter(d => d !== null)
+      .sort((a, b) => a.getTime() - b.getTime());
+
+    if (dates.length > 0) {
+      const minDate = dates[0];
+      const maxDate = dates[dates.length - 1];
+      const diffDays = Math.round((maxDate.getTime() - minDate.getTime()) / (1000 * 60 * 60 * 24));
+      if (diffDays > 35) {
+        const map = new Map();
+        txList.forEach(t => {
+          const d = parseTxDate(t.date || t.txnDate);
+          if (!d) return;
+          const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          const label = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+          if (!map.has(k)) map.set(k, makeEmpty(k, label, label, true));
+          applyTxToBucket(map.get(k), t);
+        });
+        return Array.from(map.entries())
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .map(e => finalizeBucket(e[1]));
+      }
+      year = minDate.getFullYear();
+      month = minDate.getMonth() + 1;
+    } else {
+      year = new Date().getFullYear();
+      month = new Date().getMonth() + 1;
+    }
+  }
+
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const monthName = new Date(year, month - 1, 1).toLocaleDateString('en-US', { month: 'short' });
+  const days = [];
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dStr = String(d).padStart(2, '0');
+    days.push(makeEmpty(dStr, dStr, `${d} ${monthName}`, false));
+  }
+
+  txList.forEach(t => {
+    const dObj = parseTxDate(t.date || t.txnDate);
+    if (!dObj) return;
+    if (dObj.getFullYear() !== year || (dObj.getMonth() + 1) !== month) return;
+    const dayNum = dObj.getDate();
+    if (dayNum >= 1 && dayNum <= daysInMonth) {
+      applyTxToBucket(days[dayNum - 1], t);
+    }
+  });
+
+  return days.map(finalizeBucket);
+};
+
 const buildWeekdayData = (txList) => {
   const days = [
     { day: 'Mon', fullName: 'Monday', amount: 0, cash: 0, upi: 0, count: 0, isWeekend: false },
@@ -493,6 +612,7 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
   const [hoveredIncomeCategory, setHoveredIncomeCategory] = useState(null);
   const [spendingTimelineHover, setSpendingTimelineHover] = useState(null);
   const [incomeTimelineHover, setIncomeTimelineHover] = useState(null);
+  const [flowTimelineHover, setFlowTimelineHover] = useState(null);
 
   const [userChangedSpendingMonth, setUserChangedSpendingMonth] = useState(false);
   const [userChangedIncomeMonth, setUserChangedIncomeMonth] = useState(false);
@@ -1168,6 +1288,121 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
   const incomeCumulativeData = useMemo(() => {
     return buildCumulativeData(incomeTimelineData);
   }, [incomeTimelineData]);
+
+  // Cash Flow Live Pulse Data (filtered by flowFilterType, flowFilterValue, flowWalletFilter)
+  const filteredFlowTx = useMemo(() => {
+    if (!Array.isArray(allTx) || allTx.length === 0) return [];
+    const filterObj = getFilterObj(flowFilterType, flowFilterValue);
+    const start = filterObj.startDate ? new Date(filterObj.startDate).getTime() : null;
+    const end = filterObj.endDate ? new Date(filterObj.endDate).getTime() : null;
+
+    return allTx.filter(t => {
+      if (flowWalletFilter !== 'all' && t.wallet !== flowWalletFilter) return false;
+      const d = parseTxDate(t.date || t.txnDate);
+      if (d && (start || end)) {
+        const time = d.getTime();
+        if (start && time < start) return false;
+        if (end && time > end) return false;
+      }
+      return true;
+    });
+  }, [allTx, flowFilterType, flowFilterValue, flowWalletFilter]);
+
+  const flowTimelineData = useMemo(() => {
+    return buildFlowTimelineData(filteredFlowTx, flowFilterType, flowFilterValue, flowWalletFilter);
+  }, [filteredFlowTx, flowFilterType, flowFilterValue, flowWalletFilter]);
+
+  const flowTimelineStats = useMemo(() => {
+    const totalIn = flowTimelineData.reduce((sum, d) => sum + (d.income || 0), 0);
+    const totalOut = flowTimelineData.reduce((sum, d) => sum + (d.spend || 0), 0);
+    const count = flowTimelineData.length;
+    const avgIncome = count > 0 ? totalIn / count : 0;
+    const avgSpend = count > 0 ? totalOut / count : 0;
+    const isMonthly = flowTimelineData.length > 0 && Boolean(flowTimelineData[0]?.isMonth);
+    return { totalIn, totalOut, avgIncome, avgSpend, isMonthly };
+  }, [flowTimelineData]);
+
+  const CustomFlowPulseTooltip = ({ active, payload }) => {
+    if (active && payload && payload.length) {
+      const data = payload[0].payload;
+      const diff = (data.income || 0) - (data.spend || 0);
+      return (
+        <div style={{
+          backgroundColor: 'var(--card-bg, #fff)',
+          border: '1px solid var(--card-border, #e2e8f0)',
+          borderRadius: '10px',
+          padding: isMobile ? '0.45rem 0.6rem' : '0.52rem 0.7rem',
+          boxShadow: 'var(--card-shadow, 0 6px 18px rgba(0,0,0,0.12))',
+          fontSize: isMobile ? '0.7rem' : '0.75rem',
+          minWidth: isMobile ? '155px' : '175px',
+          maxWidth: 'min(230px, 74vw)',
+          animation: 'tooltipPop 0.15s ease-out'
+        }}>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '0.45rem',
+            marginBottom: '0.28rem',
+            paddingBottom: '0.22rem',
+            borderBottom: '1px solid var(--card-border)'
+          }}>
+            <span style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: isMobile ? '0.74rem' : '0.78rem' }}>
+              {data.fullDate || data.label}
+            </span>
+            <span style={{
+              fontSize: '0.65rem',
+              fontWeight: 600,
+              padding: '1px 5px',
+              borderRadius: '8px',
+              background: 'var(--empty-state-bg)',
+              color: 'var(--text-muted)'
+            }}>
+              {data.count || 0} {data.count === 1 ? 'txn' : 'txns'}
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.45rem', marginBottom: '0.16rem', fontSize: isMobile ? '0.68rem' : '0.72rem' }}>
+            <span style={{ fontWeight: 700, color: '#10b981' }}>Income :</span>
+            <span style={{ fontWeight: 700, color: '#10b981' }}>+{getCurrency()}{formatAmt(data.income)}</span>
+          </div>
+          {flowWalletFilter === 'all' && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.45rem', marginBottom: '0.22rem', paddingLeft: '0.35rem', fontSize: '0.64rem', color: 'var(--text-muted)' }}>
+              <span>Cash: {getCurrency()}{formatCompactAmt(data.cashIn)}</span>
+              <span>UPI: {getCurrency()}{formatCompactAmt(data.upiIn)}</span>
+            </div>
+          )}
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.45rem', marginBottom: '0.16rem', fontSize: isMobile ? '0.68rem' : '0.72rem' }}>
+            <span style={{ fontWeight: 700, color: '#ef4444' }}>Spend :</span>
+            <span style={{ fontWeight: 700, color: '#ef4444' }}>-{getCurrency()}{formatAmt(data.spend)}</span>
+          </div>
+          {flowWalletFilter === 'all' && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.45rem', marginBottom: '0.24rem', paddingLeft: '0.35rem', fontSize: '0.64rem', color: 'var(--text-muted)' }}>
+              <span>Cash: {getCurrency()}{formatCompactAmt(data.cashOut)}</span>
+              <span>UPI: {getCurrency()}{formatCompactAmt(data.upiOut)}</span>
+            </div>
+          )}
+
+          <div style={{
+            borderTop: '1px solid var(--card-border, #e2e8f0)',
+            paddingTop: '0.24rem',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '0.45rem',
+            fontWeight: 700,
+            fontSize: isMobile ? '0.68rem' : '0.72rem',
+            color: diff >= 0 ? '#10b981' : '#ef4444'
+          }}>
+            <span>{diff >= 0 ? 'Net Saved :' : 'Net Spend :'}</span>
+            <span>{diff >= 0 ? '+' : '-'}{getCurrency()}{formatAmt(Math.abs(diff))}</span>
+          </div>
+        </div>
+      );
+    }
+    return null;
+  };
 
   // Live Animated Peak Dot Marker with subtle live pulse (Strictly zero emojis)
   const PeakDotMarker = (props) => {
@@ -3284,7 +3519,135 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
             <p style={{ color: 'var(--text-secondary)' }}>No cash flow data for this period.</p>
           </div>
         ) : (
-          <div className="analysis-charts-container" style={{ padding: isMobile ? '0.75rem 0.85rem' : '1.5rem', width: '100%', boxSizing: 'border-box' }}>
+          <div className="analysis-charts-container" style={{ padding: isMobile ? '0.75rem 0.85rem' : '1.5rem', width: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: isMobile ? '0.9rem' : '1.25rem' }}>
+            {/* LIVE CASH FLOW PULSE AREA CHART */}
+            {flowTimelineData.length > 0 && (
+              <div className="chart-wrapper" style={{
+                width: '100%',
+                background: 'var(--bg-card-subtle)',
+                border: '1px solid var(--card-border)',
+                borderRadius: '14px',
+                padding: isMobile ? '0.85rem 0.65rem' : '1.25rem',
+                boxSizing: 'border-box'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', minHeight: '26px', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <Activity size={18} style={{ color: 'var(--accent-primary)' }} />
+                    <h4 style={{ margin: 0, color: 'var(--text-secondary)', fontSize: isMobile ? '0.92rem' : '1.02rem', fontWeight: 600 }}>
+                      {flowTimelineStats.isMonthly ? 'Cash Flow Pulse' : 'Daily Cash Flow Pulse'}
+                      {flowWalletFilter === 'Cash' ? ' (Cash)' : flowWalletFilter === 'UPI' ? ' (UPI)' : ' (Cash + UPI)'}
+                    </h4>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                    {flowTimelineHover ? (
+                      <span style={{
+                        fontSize: '0.78rem',
+                        fontWeight: 700,
+                        padding: '3px 10px',
+                        borderRadius: '12px',
+                        background: 'rgba(59, 130, 246, 0.1)',
+                        border: '1px solid rgba(59, 130, 246, 0.3)',
+                        color: 'var(--text-primary)',
+                        animation: 'tooltipPop 0.15s ease-out',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: '6px'
+                      }}>
+                        <span>{flowTimelineHover.fullDate || flowTimelineHover.label}:</span>
+                        <span style={{ color: '#10b981' }}>In +{getCurrency()}{formatCompactAmt(flowTimelineHover.income || 0)}</span>
+                        <span style={{ color: '#ef4444' }}>Out -{getCurrency()}{formatCompactAmt(flowTimelineHover.spend || 0)}</span>
+                      </span>
+                    ) : (
+                      <span style={{
+                        fontSize: '0.78rem',
+                        fontWeight: 700,
+                        padding: '3px 10px',
+                        borderRadius: '12px',
+                        background: 'var(--empty-state-bg)',
+                        border: '1px solid var(--card-border)',
+                        color: 'var(--text-muted)'
+                      }}>
+                        Avg: In {getCurrency()}{formatCompactAmt(flowTimelineStats.avgIncome)} | Out {getCurrency()}{formatCompactAmt(flowTimelineStats.avgSpend)}/{flowTimelineStats.isMonthly ? 'mo' : 'day'}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div style={{ height: isMobile ? '210px' : '245px', width: '100%' }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart
+                      key={`flow-pulse-${flowTimelineData.length}-${flowFilterType}-${flowFilterValue}-${flowWalletFilter}`}
+                      data={flowTimelineData}
+                      margin={{ top: 14, right: isMobile ? 8 : 18, left: isMobile ? -12 : 0, bottom: 0 }}
+                      onMouseMove={(e) => {
+                        if (e && e.activePayload && e.activePayload.length) {
+                          setFlowTimelineHover(e.activePayload[0].payload);
+                        }
+                      }}
+                      onMouseLeave={() => setFlowTimelineHover(null)}
+                    >
+                      <defs>
+                        <linearGradient id="flowIncomeGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
+                          <stop offset="95%" stopColor="#10b981" stopOpacity={0.02} />
+                        </linearGradient>
+                        <linearGradient id="flowSpendGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#ef4444" stopOpacity={0.35} />
+                          <stop offset="95%" stopColor="#ef4444" stopOpacity={0.02} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--card-border)" opacity={0.6} />
+                      <XAxis
+                        dataKey="label"
+                        stroke="var(--text-secondary)"
+                        tick={{ fontSize: isMobile ? 10 : 11 }}
+                        interval={isMobile ? 'preserveStartEnd' : Math.max(0, Math.ceil(flowTimelineData.length / 15))}
+                      />
+                      <YAxis
+                        stroke="var(--text-secondary)"
+                        tick={{ fontSize: isMobile ? 10 : 11 }}
+                        width={isMobile ? 38 : 44}
+                        tickFormatter={(v) => v >= 100000 ? `${(v / 100000).toFixed(1)}L` : v >= 1000 ? `${Math.round(v / 1000)}k` : v}
+                      />
+                      <Tooltip
+                        content={<CustomFlowPulseTooltip />}
+                        cursor={{ stroke: 'rgba(59, 130, 246, 0.4)', strokeWidth: 1.5, strokeDasharray: '4 4' }}
+                      />
+                      <Legend wrapperStyle={{ fontSize: isMobile ? '0.75rem' : '0.84rem', paddingTop: '6px' }} />
+                      <Area
+                        type="monotone"
+                        dataKey="income"
+                        name={flowWalletFilter === 'Cash' ? 'Cash Inflow' : flowWalletFilter === 'UPI' ? 'UPI Inflow' : 'Income'}
+                        stroke="#10b981"
+                        strokeWidth={2}
+                        fillOpacity={1}
+                        fill="url(#flowIncomeGrad)"
+                        isAnimationActive={true}
+                        animationDuration={600}
+                        animationEasing="ease-out"
+                        activeDot={{ r: 5, stroke: 'var(--card-bg)', strokeWidth: 2, fill: '#10b981' }}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="spend"
+                        name={flowWalletFilter === 'Cash' ? 'Cash Outflow' : flowWalletFilter === 'UPI' ? 'UPI Outflow' : 'Spend'}
+                        stroke="#ef4444"
+                        strokeWidth={2}
+                        fillOpacity={1}
+                        fill="url(#flowSpendGrad)"
+                        isAnimationActive={true}
+                        animationDuration={600}
+                        animationEasing="ease-out"
+                        activeDot={{ r: 5, stroke: 'var(--card-bg)', strokeWidth: 2, fill: '#ef4444' }}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            )}
+
             {/* Chart Wrapper Card */}
             <div className="chart-wrapper" style={{
               width: '100%',
