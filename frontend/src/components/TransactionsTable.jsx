@@ -478,9 +478,9 @@ const TransactionsTable = ({
                     <span className="payee-title">
                       {tx.counterparty || tx.note || 'Bank Transaction'}
                     </span>
-                    {tx.note && tx.note !== tx.counterparty && (
-                      <span className="payee-subtitle">
-                        {tx.note}
+                    {(tx.aiDescription || (tx.note && tx.note !== tx.counterparty)) && (
+                      <span className="payee-subtitle" title={tx.note || ''}>
+                        {tx.aiDescription || tx.note}
                       </span>
                     )}
                   </td>
@@ -568,9 +568,9 @@ const TransactionsTable = ({
                       <span className="payee-title">
                         {payee}
                       </span>
-                      {tx.note && tx.note !== payee && (
-                        <span className="payee-subtitle">
-                          {tx.note}
+                      {(tx.aiDescription || (tx.note && tx.note !== payee)) && (
+                        <span className="payee-subtitle" title={tx.note || ''}>
+                          {tx.aiDescription || tx.note}
                         </span>
                       )}
                     </td>
@@ -661,8 +661,8 @@ const TransactionsTable = ({
               <div className="mobile-tx-card-top">
                 <div className="mobile-tx-title-area">
                   <span className="mobile-tx-payee">{payee}</span>
-                  {tx.note && tx.note !== payee && (
-                    <span className="mobile-tx-note">{tx.note}</span>
+                  {(tx.aiDescription || (tx.note && tx.note !== payee)) && (
+                    <span className="mobile-tx-note">{tx.aiDescription || tx.note}</span>
                   )}
                 </div>
                 <div className={`mobile-tx-amount ${tx.type === 'credit' ? 'amount-pos' : 'amount-neg'}`}>

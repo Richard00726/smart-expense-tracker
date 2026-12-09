@@ -9,6 +9,7 @@ const {
   resetFullInboxSync
 } = require('./processedStatementsTracker');
 const { updateDailySummary, getBankOverview } = require('./bankOverviewStore');
+const { enrichTransactionsWithAI } = require('./aiCategorizer');
 
 // Concurrency lock to prevent multiple rapid requests from running concurrently for the same user
 const activeUserSyncs = new Set();
@@ -198,6 +199,10 @@ async function syncUserBankStatements(user, options = {}) {
       try {
         const result = await processStatement(att.buffer, user.statementPassword);
 
+        // Enrich unknown merchants with AI category + description (cached in PostgreSQL)
+        const regionHint = result.metadata?.customerDetails?.address || result.metadata?.branchDetails?.branchName || 'Tamil Nadu, India';
+        await enrichTransactionsWithAI(result.transactions, { userId: user.id, regionHint });
+
         for (let txnIdx = 0; txnIdx < result.transactions.length; txnIdx++) {
           const item = result.transactions[txnIdx];
           const sig = getTxSignature(user.id, item);
@@ -230,6 +235,7 @@ async function syncUserBankStatements(user, options = {}) {
               amount: item.amount,
               category: item.category || 'General',
               note: item.narration,
+              aiDescription: item.aiDescription || null,
               counterparty: item.counterparty,
               counterpartyType: 'name',
               refNo: item.refNo,

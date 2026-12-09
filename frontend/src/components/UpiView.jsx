@@ -3939,6 +3939,21 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
                             {cleanTitle}
                           </span>
 
+                          {tx.aiDescription && (
+                            <span
+                              style={{
+                                fontSize: '0.74rem',
+                                color: 'var(--text-secondary)',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap'
+                              }}
+                              title={tx.note || tx.aiDescription}
+                            >
+                              {tx.aiDescription}
+                            </span>
+                          )}
+
                           <div
                             style={{
                               display: 'flex',

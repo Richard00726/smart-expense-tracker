@@ -49,6 +49,7 @@ model Transaction {
   // New fields for UPI auto-capture
   counterparty       String?   // Sender/receiver name or UPI VPA
   counterpartyType   String?   // 'name' or 'vpa'
+  aiDescription      String?   // AI-generated shop/payment description
   refNo              String?   // Bank reference number
   balance            Float?    // Remaining balance after txn
   bank               String?   // e.g. 'TMB', 'SBI'
@@ -63,6 +64,22 @@ model Transaction {
   @@index([userId, date])
   @@index([userId, wallet, date])
   @@index([userId, type, date])
+}
+
+model MerchantCache {
+  id           String   @id @default(uuid())
+  merchantKey  String
+  userId       String   @default("GLOBAL")
+  cleanName    String?
+  category     String
+  description  String?
+  source       String   @default("ai")
+  userVerified Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([merchantKey, userId])
+  @@index([merchantKey])
 }
 
 model Wallet {

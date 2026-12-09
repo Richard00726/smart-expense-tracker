@@ -1,0 +1,354 @@
+/**
+ * AI Merchant Categorizer & Description Service
+ * Uses Google Gemini (gemini-2.5-flash) with Search Grounding + PostgreSQL MerchantCache.
+ * Falls back safely to rule-based categories if GEMINI_API_KEY is unset or quota is reached.
+ */
+
+const prisma = require('../prismaClient');
+
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+
+const VALID_CATEGORIES = [
+  'Food & Groceries',
+  'Shopping and orders',
+  'Healthcare',
+  'Bills & Recharge',
+  'Travel',
+  'Loan & EMI',
+  'Rent & Housing',
+  'Investments & SIP',
+  'Jewellery',
+  'Education & Learning',
+  'Personal Care & Fitness',
+  'Gifts & Donations',
+  'Entertainment',
+  'ATM',
+  'Credit Card Bill',
+  'Bank Transfer',
+  'Salary',
+  'Interest & Investments',
+  'Refund & Cashback',
+  'Reimbursement',
+  'Rental / Business Income',
+  'Personal Payments',
+  'General UPI',
+  'Daily Expense',
+  'Other Income'
+];
+
+const GENERIC_CATEGORIES = new Set([
+  'General UPI',
+  'Daily Expense',
+  'UPI Transfer',
+  'UPI Received',
+  'Other Income',
+  'General',
+  'Uncategorized'
+]);
+
+/**
+ * Normalizes a counterparty or narration into a stable cache key
+ */
+function normalizeMerchantKey(rawText) {
+  if (!rawText) return '';
+  let text = String(rawText).trim();
+
+  // Extract merchant segment from UPI/123456/MERCHANT/BANK/REMARK
+  if (/^UPI[/-]/i.test(text)) {
+    const parts = text.split(/[/\\-]/).map(p => p.trim()).filter(Boolean);
+    for (let i = 1; i < parts.length; i++) {
+      const p = parts[i].toUpperCase();
+      if (
+        p &&
+        !/^\d+$/.test(p) &&
+        p.length > 2 &&
+        !['UPI', 'CR', 'DR', 'YESB', 'HDFC', 'ICIC', 'SBIN', 'PYTM', 'OKAXIS', 'OKICICI', 'OKSBI', 'UTIB', 'IDIB', 'TMBL', 'IPOS', 'PAY', 'SENDING MONEY', 'SENDING MONE', 'PAYMENT'].includes(p)
+      ) {
+        text = parts[i];
+        break;
+      }
+    }
+  }
+
+  return text
+    .toUpperCase()
+    .replace(/\b\d{6,}\b/g, '')
+    .replace(/[^A-Z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 60);
+}
+
+/**
+ * Calls Gemini API with optional Google Search Grounding
+ */
+async function callGeminiBatch(apiKey, items, regionHint, useGrounding = true) {
+  const prompt = [
+    `You are a financial transaction classifier for an Indian bank & UPI expense tracker.`,
+    `Region context: ${regionHint || 'Tamil Nadu, India'}.`,
+    `For each transaction below, identify what business, shop, service, or individual the payee is.`,
+    `If it is a shop/business (even if the bank truncated the name, like "GANDHI RICE SHO" -> "Gandhi Rice Shop"), provide:`,
+    `- cleanName: proper readable shop/person name`,
+    `- category: MUST be strictly one of: ${VALID_CATEGORIES.join(', ')}`,
+    `- description: concise 1-line description (max 70 chars) explaining what the shop/service/payment is`,
+    `- isIndividual: true if the payee is clearly a personal name (not a shop/company), else false`,
+    `Rules:`,
+    `- Use "Personal Payments" for individual person-to-person transfers (both credit and debit).`,
+    `- Use "General UPI" only if the payee is a generic/unknown merchant code (like "SHOP 2") and cannot be identified.`,
+    `- Never invent account numbers. Respond ONLY with a valid JSON array matching the input indices.`,
+    ``,
+    `Input:`,
+    JSON.stringify(items)
+  ].join('\n');
+
+  const body = {
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: {
+      temperature: 0.1,
+      responseMimeType: useGrounding ? undefined : 'application/json'
+    }
+  };
+
+  if (useGrounding) {
+    body.tools = [{ google_search: {} }];
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+
+  try {
+    const res = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: controller.signal
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      const err = new Error(`Gemini API ${res.status}: ${errText.slice(0, 200)}`);
+      err.status = res.status;
+      throw err;
+    }
+
+    const data = await res.json();
+    const rawText = data?.candidates?.[0]?.content?.parts
+      ?.map(p => p.text || '')
+      .join('')
+      .trim();
+
+    if (!rawText) return [];
+
+    // Strip markdown code fences if present
+    const jsonMatch = rawText.match(/\[[\s\S]*\]/);
+    if (!jsonMatch) return [];
+
+    const parsed = JSON.parse(jsonMatch[0]);
+    return Array.isArray(parsed) ? parsed : [];
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/**
+ * Enriches parsed transactions with MerchantCache & Gemini AI category + description
+ */
+async function enrichTransactionsWithAI(transactions, options = {}) {
+  if (!Array.isArray(transactions) || transactions.length === 0) {
+    return transactions;
+  }
+
+  const { userId, regionHint = 'Thanjavur, Tamil Nadu, India' } = options;
+
+  // 1. Compute merchant keys
+  const keyed = transactions.map((tx, idx) => ({
+    idx,
+    tx,
+    key: normalizeMerchantKey(tx.counterparty || tx.narration || tx.note)
+  }));
+
+  const uniqueKeys = [...new Set(keyed.map(k => k.key).filter(Boolean))];
+
+  // 2. Query MerchantCache (both user-specific overrides and GLOBAL shared cache)
+  const cacheMap = new Map();
+  if (uniqueKeys.length > 0) {
+    try {
+      const cachedRows = await prisma.merchantCache.findMany({
+        where: {
+          merchantKey: { in: uniqueKeys },
+          userId: { in: userId ? [userId, 'GLOBAL'] : ['GLOBAL'] }
+        }
+      });
+
+      // Populate GLOBAL first, then let user-specific verified rows take priority
+      for (const row of cachedRows) {
+        if (row.userId === 'GLOBAL' && !cacheMap.has(row.merchantKey)) {
+          cacheMap.set(row.merchantKey, row);
+        }
+      }
+      for (const row of cachedRows) {
+        if (userId && row.userId === userId) {
+          cacheMap.set(row.merchantKey, row);
+        }
+      }
+    } catch (cacheErr) {
+      console.warn('[AI Categorizer] Cache lookup skipped:', cacheErr.message);
+    }
+  }
+
+  // 3. Apply cache hits & collect uncached generic items for one AI batch
+  const toClassifyMap = new Map(); // merchantKey -> sample payload
+
+  for (const { idx, tx, key } of keyed) {
+    if (key && cacheMap.has(key)) {
+      const hit = cacheMap.get(key);
+      if (hit.userVerified || GENERIC_CATEGORIES.has(tx.category)) {
+        if (hit.category && VALID_CATEGORIES.includes(hit.category)) {
+          tx.category = hit.category;
+        }
+        if (hit.cleanName) {
+          tx.counterparty = hit.cleanName;
+        }
+        if (hit.description) {
+          tx.aiDescription = hit.description;
+        }
+      } else if (hit.description && !tx.aiDescription) {
+        tx.aiDescription = hit.description;
+      }
+      continue;
+    }
+
+    // Queue uncached transactions that need AI classification or description
+    if (key && GENERIC_CATEGORIES.has(tx.category) && !toClassifyMap.has(key)) {
+      toClassifyMap.set(key, {
+        index: idx,
+        merchantKey: key,
+        payee: tx.counterparty || tx.narration || tx.note || key,
+        type: tx.type || 'debit',
+        amount: Number(tx.amount || 0)
+      });
+    }
+  }
+
+  // 4. Call Gemini batch if GEMINI_API_KEY is configured and there are unknown payees
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  if (apiKey && toClassifyMap.size > 0) {
+    const batchItems = Array.from(toClassifyMap.values()).slice(0, 25);
+    let aiResults = [];
+    let usedSource = 'ai_search';
+
+    try {
+      aiResults = await callGeminiBatch(apiKey, batchItems, regionHint, true);
+    } catch (groundErr) {
+      // Fallback to plain Gemini Flash without Google Search grounding if restricted/429
+      console.warn('[AI Categorizer] Search grounding fallback to standard Gemini:', groundErr.message);
+      usedSource = 'ai';
+      try {
+        aiResults = await callGeminiBatch(apiKey, batchItems, regionHint, false);
+      } catch (plainErr) {
+        console.warn('[AI Categorizer] Gemini unavailable, using rule-based fallback:', plainErr.message);
+        aiResults = [];
+      }
+    }
+
+    // Map AI results by index & persist in GLOBAL MerchantCache
+    const resultByIdx = new Map();
+    for (const r of aiResults) {
+      if (r && r.index !== undefined) {
+        resultByIdx.set(r.index, r);
+      }
+    }
+
+    for (const item of batchItems) {
+      const r = resultByIdx.get(item.index);
+      if (!r) continue;
+
+      let chosenCategory = VALID_CATEGORIES.includes(r.category) ? r.category : null;
+      if (!chosenCategory) {
+        chosenCategory = r.isIndividual ? 'Personal Payments' : 'General UPI';
+      }
+      const cleanName = typeof r.cleanName === 'string' && r.cleanName.trim() ? r.cleanName.trim().slice(0, 60) : null;
+      const description = typeof r.description === 'string' && r.description.trim() ? r.description.trim().slice(0, 120) : null;
+
+      cacheMap.set(item.merchantKey, {
+        merchantKey: item.merchantKey,
+        cleanName,
+        category: chosenCategory,
+        description,
+        source: usedSource,
+        userVerified: false
+      });
+
+      try {
+        await prisma.merchantCache.upsert({
+          where: { merchantKey_userId: { merchantKey: item.merchantKey, userId: 'GLOBAL' } },
+          update: { cleanName, category: chosenCategory, description, source: usedSource },
+          create: {
+            merchantKey: item.merchantKey,
+            userId: 'GLOBAL',
+            cleanName,
+            category: chosenCategory,
+            description,
+            source: usedSource,
+            userVerified: false
+          }
+        });
+      } catch (saveErr) {
+        console.warn('[AI Categorizer] Could not save cache entry:', saveErr.message);
+      }
+    }
+
+    // Apply newly cached AI results to all matching transactions in this batch
+    for (const { tx, key } of keyed) {
+      if (!key || !cacheMap.has(key)) continue;
+      const hit = cacheMap.get(key);
+      if (GENERIC_CATEGORIES.has(tx.category)) {
+        if (hit.category) tx.category = hit.category;
+        if (hit.cleanName) tx.counterparty = hit.cleanName;
+        if (hit.description) tx.aiDescription = hit.description;
+      }
+    }
+  }
+
+  return transactions;
+}
+
+/**
+ * Records a user's manual category edit so future syncs preserve their choice
+ */
+async function recordUserCategoryOverride(userId, rawPayee, category, description = null) {
+  if (!userId || !rawPayee || !category) return;
+  const merchantKey = normalizeMerchantKey(rawPayee);
+  if (!merchantKey) return;
+
+  try {
+    await prisma.merchantCache.upsert({
+      where: { merchantKey_userId: { merchantKey, userId } },
+      update: {
+        category,
+        ...(description ? { description } : {}),
+        source: 'user',
+        userVerified: true
+      },
+      create: {
+        merchantKey,
+        userId,
+        cleanName: rawPayee.slice(0, 60),
+        category,
+        description,
+        source: 'user',
+        userVerified: true
+      }
+    });
+  } catch (err) {
+    console.warn('[AI Categorizer] Failed to save user category override:', err.message);
+  }
+}
+
+module.exports = {
+  VALID_CATEGORIES,
+  normalizeMerchantKey,
+  enrichTransactionsWithAI,
+  recordUserCategoryOverride
+};

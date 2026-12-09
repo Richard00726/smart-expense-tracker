@@ -230,6 +230,9 @@ router.post('/upload-statement', upload.single('statementPdf'), async (req, res)
     let parseResult;
     try {
       parseResult = await processStatement(req.file.buffer, password);
+      const { enrichTransactionsWithAI } = require('../services/aiCategorizer');
+      const regionHint = parseResult.metadata?.customerDetails?.address || parseResult.metadata?.branchDetails?.branchName || 'Tamil Nadu, India';
+      await enrichTransactionsWithAI(parseResult.transactions, { userId: req.user.id, regionHint });
     } catch (parseErr) {
       if (parseErr.message === 'INCORRECT_PASSWORD' || parseErr.code === 'INCORRECT_PASSWORD') {
         return res.status(400).json({
@@ -276,6 +279,7 @@ router.post('/upload-statement', upload.single('statementPdf'), async (req, res)
           amount: item.amount,
           category: item.category || 'General',
           note: item.narration,
+          aiDescription: item.aiDescription || null,
           counterparty: item.counterparty,
           counterpartyType: 'name',
           refNo: item.refNo,

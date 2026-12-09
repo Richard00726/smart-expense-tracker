@@ -320,7 +320,7 @@ function categorizeTransaction(narration, type, counterparty) {
 
     // 7. UPI Inward Transfer (P2P payments received, e.g. from friends/family like INFANT RICHART)
     if (text.includes('upi') || text.includes('/upi') || text.includes('upi/')) {
-      return 'UPI Received';
+      return 'Personal Payments';
     }
 
     // 8. General Credit fallback (NEVER Daily Expense!)
@@ -423,9 +423,9 @@ function categorizeTransaction(narration, type, counterparty) {
     return 'Travel';
   }
 
-  // 20. UPI Transfer (P2P payments to individuals)
+  // 20. General UPI (fallback for unknown QR merchants/transfers before AI enrichment)
   if (text.includes('sending money') || text.includes('/pay') || text.includes('upi/0') || text.includes('transfer')) {
-    return 'UPI Transfer';
+    return 'General UPI';
   }
 
   // 21. Daily Expense (default for small local QR merchants/spends)

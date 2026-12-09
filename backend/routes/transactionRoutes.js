@@ -613,6 +613,16 @@ router.put("/transaction/:id", protect, async (req, res) => {
 
     updatedTransaction._id = updatedTransaction.id;
 
+    if (category) {
+      const { recordUserCategoryOverride } = require('../services/aiCategorizer');
+      recordUserCategoryOverride(
+        req.user.id,
+        updatedTransaction.counterparty || updatedTransaction.note,
+        category,
+        updatedTransaction.aiDescription || null
+      ).catch(() => {});
+    }
+
     invalidateSummaryCache(req.user.id);
 
     res.json({
