@@ -1085,12 +1085,12 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
         <div style={{
           backgroundColor: 'var(--card-bg, #fff)',
           border: '1px solid var(--card-border, #e2e8f0)',
-          borderRadius: '10px',
-          padding: isMobile ? '0.45rem 0.6rem' : '0.5rem 0.68rem',
-          boxShadow: 'var(--card-shadow, 0 4px 12px rgba(0,0,0,0.1))',
-          fontSize: isMobile ? '0.72rem' : '0.76rem',
-          minWidth: isMobile ? '140px' : '160px',
-          maxWidth: 'min(220px, 72vw)',
+          borderRadius: '12px',
+          padding: isMobile ? '0.6rem 0.78rem' : '0.7rem 0.88rem',
+          boxShadow: 'var(--card-shadow, 0 8px 24px rgba(0,0,0,0.12))',
+          fontSize: isMobile ? '0.78rem' : '0.84rem',
+          minWidth: isMobile ? '170px' : '195px',
+          maxWidth: 'min(270px, 84vw)',
           animation: 'tooltipPop 0.15s ease-out'
         }}>
           <p style={{ margin: '0 0 0.25rem 0', fontWeight: 700, fontSize: isMobile ? '0.75rem' : '0.8rem', color: 'var(--text-primary)' }}>{label}</p>
@@ -1330,12 +1330,12 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
         <div style={{
           backgroundColor: 'var(--card-bg, #fff)',
           border: '1px solid var(--card-border, #e2e8f0)',
-          borderRadius: '10px',
-          padding: isMobile ? '0.45rem 0.6rem' : '0.52rem 0.7rem',
-          boxShadow: 'var(--card-shadow, 0 6px 18px rgba(0,0,0,0.12))',
-          fontSize: isMobile ? '0.7rem' : '0.75rem',
-          minWidth: isMobile ? '155px' : '175px',
-          maxWidth: 'min(230px, 74vw)',
+          borderRadius: '12px',
+          padding: isMobile ? '0.6rem 0.78rem' : '0.75rem 0.95rem',
+          boxShadow: 'var(--card-shadow, 0 8px 24px rgba(0,0,0,0.12))',
+          fontSize: isMobile ? '0.78rem' : '0.84rem',
+          minWidth: isMobile ? '175px' : '200px',
+          maxWidth: 'min(275px, 84vw)',
           animation: 'tooltipPop 0.15s ease-out'
         }}>
           <div style={{
@@ -1458,12 +1458,12 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
         <div style={{
           backgroundColor: 'var(--card-bg, #fff)',
           border: '1px solid var(--card-border, #e2e8f0)',
-          borderRadius: '10px',
-          padding: isMobile ? '0.45rem 0.6rem' : '0.52rem 0.7rem',
-          boxShadow: 'var(--card-shadow, 0 6px 18px rgba(0,0,0,0.12))',
-          fontSize: isMobile ? '0.7rem' : '0.75rem',
-          minWidth: isMobile ? '150px' : '168px',
-          maxWidth: 'min(225px, 72vw)',
+          borderRadius: '12px',
+          padding: isMobile ? '0.6rem 0.78rem' : '0.75rem 0.95rem',
+          boxShadow: 'var(--card-shadow, 0 8px 24px rgba(0,0,0,0.12))',
+          fontSize: isMobile ? '0.76rem' : '0.82rem',
+          minWidth: isMobile ? '175px' : '200px',
+          maxWidth: 'min(275px, 84vw)',
           animation: 'tooltipPop 0.15s ease-out'
         }}>
           {/* Header: Date + Txn count */}
@@ -1584,12 +1584,12 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
         <div style={{
           backgroundColor: 'var(--card-bg, #fff)',
           border: '1px solid var(--card-border, #e2e8f0)',
-          borderRadius: '10px',
-          padding: isMobile ? '0.45rem 0.6rem' : '0.52rem 0.7rem',
-          boxShadow: 'var(--card-shadow, 0 6px 18px rgba(0,0,0,0.12))',
-          fontSize: isMobile ? '0.7rem' : '0.75rem',
-          minWidth: isMobile ? '150px' : '168px',
-          maxWidth: 'min(225px, 72vw)',
+          borderRadius: '12px',
+          padding: isMobile ? '0.6rem 0.78rem' : '0.75rem 0.95rem',
+          boxShadow: 'var(--card-shadow, 0 8px 24px rgba(0,0,0,0.12))',
+          fontSize: isMobile ? '0.76rem' : '0.82rem',
+          minWidth: isMobile ? '175px' : '200px',
+          maxWidth: 'min(275px, 84vw)',
           animation: 'tooltipPop 0.15s ease-out'
         }}>
           <div style={{
@@ -1684,12 +1684,12 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
         <div style={{
           backgroundColor: 'var(--card-bg, #fff)',
           border: '1px solid var(--card-border, #e2e8f0)',
-          borderRadius: '10px',
-          padding: isMobile ? '0.45rem 0.6rem' : '0.52rem 0.7rem',
-          boxShadow: 'var(--card-shadow, 0 6px 18px rgba(0,0,0,0.12))',
-          fontSize: isMobile ? '0.7rem' : '0.75rem',
-          minWidth: isMobile ? '150px' : '168px',
-          maxWidth: 'min(225px, 72vw)',
+          borderRadius: '12px',
+          padding: isMobile ? '0.6rem 0.78rem' : '0.75rem 0.95rem',
+          boxShadow: 'var(--card-shadow, 0 8px 24px rgba(0,0,0,0.12))',
+          fontSize: isMobile ? '0.76rem' : '0.82rem',
+          minWidth: isMobile ? '175px' : '200px',
+          maxWidth: 'min(275px, 84vw)',
           animation: 'tooltipPop 0.15s ease-out'
         }}>
           <div style={{
