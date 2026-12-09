@@ -446,22 +446,31 @@ const TransactionsTable = ({
           {isBankSyncTable ? (
         /* Read-Only Bank Statement Table Layout (Official Bank Records) */
         <div className="table-container transaction-table-container desktop-table-view">
-          <table style={{ borderCollapse: 'separate', borderSpacing: 0 }}>
+          <table style={{ borderCollapse: 'separate', borderSpacing: 0, width: '100%', tableLayout: 'fixed' }}>
+            <colgroup>
+              <col style={{ width: '11%' }} />
+              <col style={{ width: '24%' }} />
+              <col style={{ width: '20%' }} />
+              <col style={{ width: '14%' }} />
+              <col style={{ width: '13%' }} />
+              <col style={{ width: '8%' }} />
+              <col style={{ width: '10%' }} />
+            </colgroup>
             <thead style={{ position: 'sticky', top: 0, zIndex: 20 }}>
               <tr>
-                <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Date</th>
-                <th style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Particulars & Payee</th>
-                <th style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Description</th>
-                <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Category</th>
-                <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Ref / UTR</th>
-                <th style={{ textAlign: 'center', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Type</th>
-                <th style={{ textAlign: 'right', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Amount</th>
+                <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.65rem 0.55rem', fontSize: '0.7rem' }}>Date</th>
+                <th style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.65rem 0.55rem', fontSize: '0.7rem' }}>Particulars & Payee</th>
+                <th style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.65rem 0.55rem', fontSize: '0.7rem' }}>Description</th>
+                <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.65rem 0.55rem', fontSize: '0.7rem' }}>Category</th>
+                <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.65rem 0.55rem', fontSize: '0.7rem' }}>Ref / UTR</th>
+                <th style={{ textAlign: 'center', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.65rem 0.45rem', fontSize: '0.7rem' }}>Type</th>
+                <th style={{ textAlign: 'right', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.65rem 0.55rem', fontSize: '0.7rem' }}>Amount</th>
               </tr>
             </thead>
             <tbody>
               {paginatedTransactions.map((tx) => (
                 <tr key={tx._id || tx.id} className="animate-fade-in">
-                  <td style={{ whiteSpace: 'nowrap', fontWeight: '600' }}>
+                  <td style={{ whiteSpace: 'nowrap', fontWeight: '600', padding: '0.65rem 0.55rem', fontSize: '0.8rem' }}>
                     <div>
                       {new Date(tx.date || tx.txnDate).toLocaleDateString([], { 
                         year: 'numeric', 
@@ -470,54 +479,54 @@ const TransactionsTable = ({
                       })}
                     </div>
                     {getDisplayTime(tx) && (
-                      <div className="payee-subtitle" style={{ marginTop: '2px' }}>
+                      <div className="payee-subtitle" style={{ marginTop: '2px', fontSize: '0.7rem' }}>
                         {getDisplayTime(tx)}
                       </div>
                     )}
                   </td>
-                  <td>
-                    <span className="payee-title">
+                  <td style={{ padding: '0.65rem 0.55rem', overflowWrap: 'anywhere' }}>
+                    <span className="payee-title" style={{ fontSize: '0.82rem', display: 'block', lineHeight: 1.3 }}>
                       {tx.counterparty || tx.note || 'Bank Transaction'}
                     </span>
                     {tx.note && tx.note !== tx.counterparty && (
-                      <span className="payee-subtitle">
+                      <span className="payee-subtitle" style={{ fontSize: '0.7rem', display: 'block', marginTop: '2px', lineHeight: 1.25 }}>
                         {tx.note}
                       </span>
                     )}
                   </td>
-                  <td style={{ maxWidth: '220px' }}>
+                  <td style={{ padding: '0.65rem 0.55rem', overflowWrap: 'anywhere' }}>
                     {tx.aiDescription ? (
-                      <span className="payee-subtitle" style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', lineHeight: 1.35 }}>
+                      <span className="payee-subtitle" style={{ color: 'var(--text-secondary)', fontSize: '0.74rem', lineHeight: 1.3, display: 'block' }}>
                         {tx.aiDescription}
                       </span>
                     ) : (
-                      <span style={{ color: 'var(--text-muted)' }}>—</span>
+                      <span style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>—</span>
                     )}
                   </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    <span className="badge-category" style={getCategoryStyle(tx.category)}>
+                  <td style={{ whiteSpace: 'nowrap', padding: '0.65rem 0.55rem' }}>
+                    <span className="badge-category" style={{ ...getCategoryStyle(tx.category), fontSize: '0.72rem', padding: '0.2rem 0.5rem' }}>
                       {tx.category || 'Daily Expense'}
                     </span>
                   </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
+                  <td style={{ whiteSpace: 'nowrap', padding: '0.65rem 0.55rem' }}>
                     {tx.refNo ? (
-                      <span className="ref-code">
+                      <span className="ref-code" style={{ fontSize: '0.72rem', padding: '0.18rem 0.42rem' }}>
                         {tx.refNo}
                       </span>
                     ) : (
                       <span style={{ color: 'var(--text-muted)' }}>—</span>
                     )}
                   </td>
-                  <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                  <td style={{ textAlign: 'center', whiteSpace: 'nowrap', padding: '0.65rem 0.45rem' }}>
                     {tx.type === 'credit' ? (
-                      <span className="type-pill type-credit">CREDIT</span>
+                      <span className="type-pill type-credit" style={{ fontSize: '0.68rem', padding: '0.2rem 0.45rem' }}>CREDIT</span>
                     ) : (
-                      <span className="type-pill type-debit">DEBIT</span>
+                      <span className="type-pill type-debit" style={{ fontSize: '0.68rem', padding: '0.2rem 0.45rem' }}>DEBIT</span>
                     )}
                   </td>
                   <td 
                     className={`amount-val ${tx.type === 'credit' ? 'amount-pos' : 'amount-neg'}`}
-                    style={{ whiteSpace: 'nowrap', textAlign: 'right' }}
+                    style={{ whiteSpace: 'nowrap', textAlign: 'right', padding: '0.65rem 0.55rem', fontSize: '0.84rem' }}
                   >
                     <span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
                       {tx.type === 'credit' ? '+' : '-'}{getCurrency()}{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
