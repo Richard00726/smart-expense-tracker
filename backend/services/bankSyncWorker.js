@@ -159,9 +159,7 @@ async function syncUserBankStatements(user, options = {}) {
     // Filter out attachments that were ALREADY processed (unless forceReprocess is true)
     const unreadAttachments = attachments.filter(att => {
       if (options.forceReprocess) return true;
-      const alreadyDone = isStatementAlreadyProcessed(user.id, att.messageId) ||
-                          isStatementAlreadyProcessed(user.id, att.filename);
-      return !alreadyDone;
+      return !isStatementAlreadyProcessed(user.id, att.messageId);
     });
 
     if (unreadAttachments.length === 0) {
@@ -200,7 +198,8 @@ async function syncUserBankStatements(user, options = {}) {
       try {
         const result = await processStatement(att.buffer, user.statementPassword);
 
-        for (const item of result.transactions) {
+        for (let txnIdx = 0; txnIdx < result.transactions.length; txnIdx++) {
+          const item = result.transactions[txnIdx];
           const sig = getTxSignature(user.id, item);
 
           if (seenSignatures.has(sig)) {
@@ -209,7 +208,8 @@ async function syncUserBankStatements(user, options = {}) {
           }
 
           // Compute transaction timestamp:
-          // Statement date gives the transaction day; Gmail email arrival time gives the exact time
+          // Statement date gives the transaction day; Gmail email arrival time gives the base time,
+          // plus txnIdx seconds so chronological order within the day is preserved
           const emailTime = (att.emailDateObj instanceof Date && !isNaN(att.emailDateObj))
             ? att.emailDateObj
             : (att.emailDate ? new Date(att.emailDate) : new Date());
@@ -219,7 +219,8 @@ async function syncUserBankStatements(user, options = {}) {
           const tFormatter = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
           const [hour, minute, second] = tFormatter.format(emailTime).split(':').map(Number);
           const pad = n => String(n).padStart(2, '0');
-          const finalDate = new Date(`${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}:${pad(second)}+05:30`);
+          const baseDate = new Date(`${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}:${pad(second)}+05:30`);
+          const finalDate = new Date(baseDate.getTime() + txnIdx * 1000);
 
           await prisma.transaction.create({
             data: {
@@ -260,14 +261,12 @@ async function syncUserBankStatements(user, options = {}) {
           console.log(`[Auto-Sync] Updated UPI Wallet balance to Closing Balance: ₹${result.closingBalance}`);
         }
 
-        // Successfully processed this statement - mark as processed so it's never parsed again!
+        // Successfully processed this statement - mark by unique messageId so it's never parsed again
         if (att.messageId) markStatementProcessed(user.id, att.messageId);
-        if (att.filename) markStatementProcessed(user.id, att.filename);
         console.log(`[Auto-Sync] Statement ${att.filename || att.messageId} successfully processed and marked.`);
       } catch (pdfErr) {
-        // Mark as processed so this non-matching or corrupt attachment doesn't block future syncs
+        // Mark by messageId so this non-matching or corrupt attachment doesn't block future syncs
         if (att.messageId) markStatementProcessed(user.id, att.messageId);
-        if (att.filename) markStatementProcessed(user.id, att.filename);
 
         if (pdfErr.message === 'INCORRECT_PASSWORD') {
           console.warn(`[Auto-Sync] Warning: Statement ${att.filename || att.messageId} could not be unlocked with password. Skipping attachment.`);
@@ -298,6 +297,13 @@ async function syncUserBankStatements(user, options = {}) {
       where: { id: user.id },
       data: { lastBankSyncAt: new Date() }
     });
+
+    try {
+      const { invalidateSummaryCache } = require('../routes/transactionRoutes');
+      if (typeof invalidateSummaryCache === 'function') {
+        invalidateSummaryCache(user.id);
+      }
+    } catch {}
 
     if (unreadAttachments.length > 0 && passwordFailCount === unreadAttachments.length && totalAdded === 0 && totalSkipped === 0) {
       return {

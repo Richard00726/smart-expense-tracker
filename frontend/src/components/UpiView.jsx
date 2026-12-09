@@ -1062,16 +1062,17 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
     return null;
   };
 
-  // Helper to extract DD-MM-YYYY string from a transaction date
+  // Helper to extract DD-MM-YYYY string from a transaction date (respecting local/IST timezone for ISO timestamps)
   const parseTxDateParts = (t) => {
     if (!t) return null;
     const raw = t.date || t.txnDate;
     if (!raw) return null;
-    const mDmy = String(raw).match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+    const str = String(raw).trim();
+    const mDmy = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
     if (mDmy) {
       return `${mDmy[1].padStart(2, '0')}-${mDmy[2].padStart(2, '0')}-${mDmy[3]}`;
     }
-    const mYmd = String(raw).match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    const mYmd = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
     if (mYmd) {
       return `${mYmd[3].padStart(2, '0')}-${mYmd[2].padStart(2, '0')}-${mYmd[1]}`;
     }

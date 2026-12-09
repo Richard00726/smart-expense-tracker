@@ -41,10 +41,8 @@ function reconstructOverviewFromTxns(txns) {
       detectedAccountNo = t.accountNo;
     }
     const d = new Date(t.date || t.txnDate);
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const year = d.getFullYear();
-    const dateStr = `${day}-${month}-${year}`;
+    const istParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d).split('-');
+    const dateStr = `${istParts[2]}-${istParts[1]}-${istParts[0]}`;
 
     if (!dayMap.has(dateStr)) {
       dayMap.set(dateStr, {
@@ -266,10 +264,14 @@ async function updateDailySummary(userId, statementMeta, txns) {
     else totalWithdrawals += Number(t.amount || 0);
   }
 
-  const dateStr = statementMeta.statementPeriod?.split(' to ')[0] || new Date().toISOString().slice(0, 10);
+  const rawDateStr = statementMeta.statementPeriod?.split(' to ')[0] || new Date().toISOString().slice(0, 10);
+  const dateStr = rawDateStr.replace(/\//g, '-');
 
-  // Add or update in dailySummaries
-  const existingIdx = overview.dailySummaries.findIndex(s => s.period === statementMeta.statementPeriod);
+  // Add or update in dailySummaries (match normalized date or period)
+  const existingIdx = overview.dailySummaries.findIndex(s =>
+    s.period === statementMeta.statementPeriod ||
+    (s.statementDate && s.statementDate.replace(/\//g, '-') === dateStr)
+  );
   const entry = {
     statementDate: dateStr,
     period: statementMeta.statementPeriod || dateStr,

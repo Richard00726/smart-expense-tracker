@@ -442,7 +442,7 @@ function parseStatementLines(lines, openingBalance = null) {
   let runningBalance = openingBalance;
 
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+    let line = lines[i];
     // Skip headers and non-transaction lines
     if (line.includes('Between') || line.includes('Statement for') || line.includes('Opening Balance') || line.includes('Closing Balance')) {
       continue;
@@ -454,19 +454,38 @@ function parseStatementLines(lines, openingBalance = null) {
     const rawDate = dateMatch[1];
 
     // Parse amounts in row
-    const amounts = [];
-    let match;
-    const localAmountRegex = /\b(\d{1,3}(?:,\d{3})*(?:\.\d{2})|\d+(?:\.\d{2}))\b/g;
-    while ((match = localAmountRegex.exec(line)) !== null) {
-      const val = parseFloat(match[1].replace(/,/g, ''));
-      if (!isNaN(val) && val > 0) {
-        amounts.push(val);
+    const extractAmounts = (text) => {
+      const found = [];
+      let m;
+      const re = /\b(\d{1,3}(?:,\d{3})*(?:\.\d{2})|\d+(?:\.\d{2}))\b/g;
+      while ((m = re.exec(text)) !== null) {
+        const val = parseFloat(m[1].replace(/,/g, ''));
+        if (!isNaN(val) && val > 0) {
+          found.push(val);
+        }
+      }
+      return found;
+    };
+
+    let amounts = extractAmounts(line);
+
+    // Handle wrapped PDF rows where date is on line i and amount/balance wrap to line i+1
+    if (amounts.length < 2 && i + 1 < lines.length) {
+      const nextLine = lines[i + 1];
+      if (!dateRegex.test(nextLine) && !nextLine.includes('Opening Balance') && !nextLine.includes('Closing Balance')) {
+        const combined = `${line}   ${nextLine}`;
+        const combinedAmounts = extractAmounts(combined);
+        if (combinedAmounts.length >= 2) {
+          line = combined;
+          amounts = combinedAmounts;
+          i++;
+        }
       }
     }
 
     if (amounts.length < 2) continue; // Must have amount and balance
 
-    const amount = amounts[0];
+    const amount = amounts[amounts.length - 2];
     const balance = amounts[amounts.length - 1];
 
     // Mathematical balance progression check:

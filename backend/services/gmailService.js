@@ -138,10 +138,6 @@ async function fetchTmbStatements(oauth2Client, { allTime = false, daysBack = 7,
         const pdfParts = extractPdfParts(payload.parts || [payload]);
 
         for (const part of pdfParts) {
-          if (isAlreadyProcessed && isAlreadyProcessed(part.filename)) {
-            continue;
-          }
-
           const attachId = part.body?.attachmentId;
           if (attachId) {
             const attachRes = await gmail.users.messages.attachments.get({
