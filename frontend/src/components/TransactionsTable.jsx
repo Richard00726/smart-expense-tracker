@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { ListFilter, Trash2, FileX, Edit2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ListFilter, Trash2, FileX, Edit2, ChevronLeft, ChevronRight, X, Copy, Check } from 'lucide-react';
 import TransactionForm from './TransactionForm';
 import { getCurrency } from '../services/api';
 
@@ -351,6 +351,8 @@ const TransactionsTable = ({
 }) => {
   const [deletingId, setDeletingId] = useState(null);
   const [editingTx, setEditingTx] = useState(null);
+  const [selectedTx, setSelectedTx] = useState(null);
+  const [copiedRef, setCopiedRef] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(8);
@@ -448,29 +450,35 @@ const TransactionsTable = ({
         <div className="table-container transaction-table-container desktop-table-view">
           <table style={{ borderCollapse: 'separate', borderSpacing: 0, width: '100%', tableLayout: 'fixed' }}>
             <colgroup>
-              <col style={{ width: '11%' }} />
-              <col style={{ width: '24%' }} />
-              <col style={{ width: '20%' }} />
               <col style={{ width: '14%' }} />
+              <col style={{ width: '23%' }} />
+              <col style={{ width: '25%' }} />
+              <col style={{ width: '16%' }} />
+              <col style={{ width: '9%' }} />
               <col style={{ width: '13%' }} />
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '10%' }} />
             </colgroup>
             <thead style={{ position: 'sticky', top: 0, zIndex: 20 }}>
               <tr>
-                <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.65rem 0.55rem', fontSize: '0.7rem' }}>Date</th>
-                <th style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.65rem 0.55rem', fontSize: '0.7rem' }}>Particulars & Payee</th>
-                <th style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.65rem 0.55rem', fontSize: '0.7rem' }}>Description</th>
-                <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.65rem 0.55rem', fontSize: '0.7rem' }}>Category</th>
-                <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.65rem 0.55rem', fontSize: '0.7rem' }}>Ref / UTR</th>
-                <th style={{ textAlign: 'center', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.65rem 0.45rem', fontSize: '0.7rem' }}>Type</th>
-                <th style={{ textAlign: 'right', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.65rem 0.55rem', fontSize: '0.7rem' }}>Amount</th>
+                <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.68rem 0.65rem', fontSize: '0.72rem' }}>Date</th>
+                <th style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.68rem 0.65rem', fontSize: '0.72rem' }}>Payee</th>
+                <th style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.68rem 0.65rem', fontSize: '0.72rem' }}>Description</th>
+                <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.68rem 0.65rem', fontSize: '0.72rem' }}>Category</th>
+                <th style={{ textAlign: 'center', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.68rem 0.5rem', fontSize: '0.72rem' }}>Type</th>
+                <th style={{ textAlign: 'right', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)', padding: '0.68rem 0.65rem', fontSize: '0.72rem' }}>Amount</th>
               </tr>
             </thead>
             <tbody>
-              {paginatedTransactions.map((tx) => (
-                <tr key={tx._id || tx.id} className="animate-fade-in">
-                  <td style={{ whiteSpace: 'nowrap', fontWeight: '600', padding: '0.65rem 0.55rem', fontSize: '0.8rem' }}>
+              {paginatedTransactions.map((tx) => {
+                const cleanPayee = getCleanPayee(tx) || tx.counterparty || tx.note || 'Bank Transaction';
+                return (
+                <tr
+                  key={tx._id || tx.id}
+                  className="animate-fade-in"
+                  onClick={() => { setCopiedRef(false); setSelectedTx(tx); }}
+                  style={{ cursor: 'pointer' }}
+                  title="Click to view full transaction details"
+                >
+                  <td style={{ whiteSpace: 'nowrap', fontWeight: '600', padding: '0.7rem 0.65rem', fontSize: '0.82rem' }}>
                     <div>
                       {new Date(tx.date || tx.txnDate).toLocaleDateString([], { 
                         year: 'numeric', 
@@ -479,61 +487,48 @@ const TransactionsTable = ({
                       })}
                     </div>
                     {getDisplayTime(tx) && (
-                      <div className="payee-subtitle" style={{ marginTop: '2px', fontSize: '0.7rem' }}>
+                      <div className="payee-subtitle" style={{ marginTop: '2px', fontSize: '0.72rem' }}>
                         {getDisplayTime(tx)}
                       </div>
                     )}
                   </td>
-                  <td style={{ padding: '0.65rem 0.55rem', overflowWrap: 'anywhere' }}>
-                    <span className="payee-title" style={{ fontSize: '0.82rem', display: 'block', lineHeight: 1.3 }}>
-                      {tx.counterparty || tx.note || 'Bank Transaction'}
+                  <td style={{ padding: '0.7rem 0.65rem', overflowWrap: 'anywhere' }}>
+                    <span className="payee-title" style={{ fontSize: '0.84rem', display: 'block', lineHeight: 1.35 }}>
+                      {cleanPayee}
                     </span>
-                    {tx.note && tx.note !== tx.counterparty && (
-                      <span className="payee-subtitle" style={{ fontSize: '0.7rem', display: 'block', marginTop: '2px', lineHeight: 1.25 }}>
-                        {tx.note}
-                      </span>
-                    )}
                   </td>
-                  <td style={{ padding: '0.65rem 0.55rem', overflowWrap: 'anywhere' }}>
+                  <td style={{ padding: '0.7rem 0.65rem', overflowWrap: 'anywhere' }}>
                     {tx.aiDescription ? (
-                      <span className="payee-subtitle" style={{ color: 'var(--text-secondary)', fontSize: '0.74rem', lineHeight: 1.3, display: 'block' }}>
+                      <span className="payee-subtitle" style={{ color: 'var(--text-secondary)', fontSize: '0.76rem', lineHeight: 1.35, display: 'block' }}>
                         {tx.aiDescription}
                       </span>
                     ) : (
-                      <span style={{ color: 'var(--text-muted)', fontSize: '0.78rem', display: 'block', textAlign: 'center' }}>—</span>
+                      <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem', display: 'block', textAlign: 'center' }}>—</span>
                     )}
                   </td>
-                  <td style={{ whiteSpace: 'nowrap', padding: '0.65rem 0.55rem' }}>
-                    <span className="badge-category" style={{ ...getCategoryStyle(tx.category), fontSize: '0.72rem', padding: '0.2rem 0.5rem' }}>
+                  <td style={{ whiteSpace: 'nowrap', padding: '0.7rem 0.65rem' }}>
+                    <span className="badge-category" style={{ ...getCategoryStyle(tx.category), fontSize: '0.74rem', padding: '0.22rem 0.55rem' }}>
                       {tx.category || 'Daily Expense'}
                     </span>
                   </td>
-                  <td style={{ whiteSpace: 'nowrap', padding: '0.65rem 0.55rem' }}>
-                    {tx.refNo ? (
-                      <span className="ref-code" style={{ fontSize: '0.72rem', padding: '0.18rem 0.42rem' }}>
-                        {tx.refNo}
-                      </span>
-                    ) : (
-                      <span style={{ color: 'var(--text-muted)' }}>—</span>
-                    )}
-                  </td>
-                  <td style={{ textAlign: 'center', whiteSpace: 'nowrap', padding: '0.65rem 0.45rem' }}>
+                  <td style={{ textAlign: 'center', whiteSpace: 'nowrap', padding: '0.7rem 0.5rem' }}>
                     {tx.type === 'credit' ? (
-                      <span className="type-pill type-credit" style={{ fontSize: '0.68rem', padding: '0.2rem 0.45rem' }}>CREDIT</span>
+                      <span className="type-pill type-credit" style={{ fontSize: '0.7rem', padding: '0.2rem 0.5rem' }}>CREDIT</span>
                     ) : (
-                      <span className="type-pill type-debit" style={{ fontSize: '0.68rem', padding: '0.2rem 0.45rem' }}>DEBIT</span>
+                      <span className="type-pill type-debit" style={{ fontSize: '0.7rem', padding: '0.2rem 0.5rem' }}>DEBIT</span>
                     )}
                   </td>
                   <td 
                     className={`amount-val ${tx.type === 'credit' ? 'amount-pos' : 'amount-neg'}`}
-                    style={{ whiteSpace: 'nowrap', textAlign: 'right', padding: '0.65rem 0.55rem', fontSize: '0.84rem' }}
+                    style={{ whiteSpace: 'nowrap', textAlign: 'right', padding: '0.7rem 0.65rem', fontSize: '0.86rem' }}
                   >
                     <span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
                       {tx.type === 'credit' ? '+' : '-'}{getCurrency()}{Number(tx.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -638,14 +633,14 @@ const TransactionsTable = ({
                       <td style={{ textAlign: 'center' }}>
                         <div style={{ display: 'flex', gap: '0.25rem', justifyContent: 'center' }}>
                           <button 
-                            onClick={() => setEditingTx(tx)}
+                            onClick={(e) => { e.stopPropagation(); setEditingTx(tx); }}
                             className="action-btn edit-btn"
                             title="Edit transaction"
                           >
                             <Edit2 size={16} />
                           </button>
                           <button 
-                            onClick={() => requestDelete(tx._id || tx.id)}
+                            onClick={(e) => { e.stopPropagation(); requestDelete(tx._id || tx.id); }}
                             disabled={deletingId === (tx._id || tx.id)}
                             className="action-btn delete-btn"
                             title="Delete transaction"
@@ -676,7 +671,12 @@ const TransactionsTable = ({
           });
 
           return (
-            <div key={tx._id || tx.id} className="mobile-tx-card animate-fade-in">
+            <div
+              key={tx._id || tx.id}
+              className="mobile-tx-card animate-fade-in"
+              onClick={() => { setCopiedRef(false); setSelectedTx(tx); }}
+              style={{ cursor: 'pointer' }}
+            >
               <div className="mobile-tx-card-top">
                 <div className="mobile-tx-title-area">
                   <span className="mobile-tx-payee">{payee}</span>
@@ -717,7 +717,7 @@ const TransactionsTable = ({
                       <button
                         type="button"
                         className="table-action-btn edit-btn"
-                        onClick={() => setEditingTx(tx)}
+                        onClick={(e) => { e.stopPropagation(); setEditingTx(tx); }}
                         title="Edit"
                         style={{ padding: '3px' }}
                       >
@@ -726,7 +726,7 @@ const TransactionsTable = ({
                       <button
                         type="button"
                         className="table-action-btn delete-btn"
-                        onClick={() => requestDelete(tx._id || tx.id)}
+                        onClick={(e) => { e.stopPropagation(); requestDelete(tx._id || tx.id); }}
                         disabled={deletingId === (tx._id || tx.id)}
                         title="Delete"
                         style={{ padding: '3px' }}
@@ -869,6 +869,159 @@ const TransactionsTable = ({
                 disabled={Boolean(deletingId)}
               >
                 {deletingId ? 'Undoing...' : 'Yes, Undo it'}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {selectedTx && createPortal(
+        <div
+          className="modal-overlay"
+          onClick={(e) => { if (e.target === e.currentTarget) setSelectedTx(null); }}
+        >
+          <div
+            className="modal-content glass animate-fade-in"
+            style={{
+              maxWidth: '460px',
+              width: 'calc(100% - 1.5rem)',
+              padding: '1.25rem',
+              maxHeight: '90dvh',
+              overflowY: 'auto'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '1rem' }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>
+                  Transaction Details
+                </div>
+                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>
+                  {getCleanPayee(selectedTx) || selectedTx.counterparty || selectedTx.note || 'Transaction'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedTx(null)}
+                style={{
+                  background: 'var(--empty-state-bg)',
+                  border: '1px solid var(--card-border)',
+                  borderRadius: '8px',
+                  width: '30px',
+                  height: '30px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'var(--text-secondary)',
+                  cursor: 'pointer',
+                  flexShrink: 0
+                }}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              padding: '0.85rem 1rem',
+              borderRadius: '12px',
+              background: selectedTx.type === 'credit' ? 'rgba(16, 185, 129, 0.08)' : 'rgba(239, 68, 68, 0.08)',
+              border: `1px solid ${selectedTx.type === 'credit' ? 'rgba(16, 185, 129, 0.25)' : 'rgba(239, 68, 68, 0.25)'}`,
+              marginBottom: '1rem'
+            }}>
+              <div>
+                <span className={`type-pill ${selectedTx.type === 'credit' ? 'type-credit' : 'type-debit'}`} style={{ fontSize: '0.7rem' }}>
+                  {selectedTx.type === 'credit' ? 'CREDIT' : 'DEBIT'}
+                </span>
+                <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: '0.35rem' }}>
+                  {new Date(selectedTx.date || selectedTx.txnDate).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' })}
+                  {getDisplayTime(selectedTx) ? ` • ${getDisplayTime(selectedTx)}` : ''}
+                </div>
+              </div>
+              <div style={{
+                fontSize: '1.3rem',
+                fontWeight: 800,
+                color: selectedTx.type === 'credit' ? '#10b981' : '#ef4444'
+              }}>
+                {selectedTx.type === 'credit' ? '+' : '-'}{getCurrency()}{Number(selectedTx.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', fontSize: '0.82rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', paddingBottom: '0.5rem', borderBottom: '1px solid var(--card-border)' }}>
+                <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Category</span>
+                <span className="badge-category" style={getCategoryStyle(selectedTx.category)}>
+                  {selectedTx.category || 'General'}
+                </span>
+              </div>
+
+              {selectedTx.aiDescription && (
+                <div style={{ paddingBottom: '0.5rem', borderBottom: '1px solid var(--card-border)' }}>
+                  <div style={{ color: 'var(--text-muted)', fontWeight: 600, marginBottom: '0.2rem' }}>Description</div>
+                  <div style={{ color: 'var(--text-primary)', lineHeight: 1.4 }}>{selectedTx.aiDescription}</div>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', paddingBottom: '0.5rem', borderBottom: '1px solid var(--card-border)' }}>
+                <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Balance After Txn</span>
+                <span style={{ fontWeight: 700, color: '#3b82f6' }}>
+                  {selectedTx.balance !== null && selectedTx.balance !== undefined && !isNaN(selectedTx.balance)
+                    ? `${getCurrency()}${Number(selectedTx.balance).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                    : '—'}
+                </span>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', paddingBottom: '0.5rem', borderBottom: '1px solid var(--card-border)' }}>
+                <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Ref / UTR</span>
+                {getRefNo(selectedTx) ? (
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <span className="ref-code">{getRefNo(selectedTx)}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(getRefNo(selectedTx));
+                        setCopiedRef(true);
+                        setTimeout(() => setCopiedRef(false), 1800);
+                      }}
+                      title="Copy Ref / UTR"
+                      style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', padding: '2px', display: 'inline-flex' }}
+                    >
+                      {copiedRef ? <Check size={14} style={{ color: '#10b981' }} /> : <Copy size={14} />}
+                    </button>
+                  </div>
+                ) : (
+                  <span style={{ color: 'var(--text-muted)' }}>—</span>
+                )}
+              </div>
+
+              <div style={{ paddingBottom: '0.5rem', borderBottom: '1px solid var(--card-border)' }}>
+                <div style={{ color: 'var(--text-muted)', fontWeight: 600, marginBottom: '0.2rem' }}>Bank Particulars & Raw Payee</div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.76rem', fontFamily: 'monospace', overflowWrap: 'anywhere', background: 'var(--empty-state-bg)', padding: '0.45rem 0.6rem', borderRadius: '8px' }}>
+                  {selectedTx.note || selectedTx.counterparty || '—'}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Wallet & Source</span>
+                <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>
+                  {selectedTx.wallet || 'UPI'}
+                  {selectedTx.bank ? ` • ${selectedTx.bank}` : ''}
+                  {selectedTx.accountNo ? ` (${selectedTx.accountNo})` : ''}
+                  {selectedTx.entryMode === 'auto' ? ' • Auto Sync' : ' • Manual'}
+                </span>
+              </div>
+            </div>
+
+            <div style={{ marginTop: '1.1rem', display: 'flex', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                className="btn"
+                style={{ background: 'var(--empty-state-bg)', color: 'var(--text-primary)', padding: '0.45rem 1.1rem' }}
+                onClick={() => setSelectedTx(null)}
+              >
+                Close
               </button>
             </div>
           </div>
