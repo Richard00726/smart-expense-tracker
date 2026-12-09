@@ -3723,15 +3723,15 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
                 background: 'rgba(99, 102, 241, 0.08)',
                 border: '1px solid rgba(99, 102, 241, 0.25)',
                 borderRadius: '12px',
-                padding: isMobile ? '0.85rem 0.95rem' : '1rem',
+                padding: isMobile ? '0.75rem 0.85rem' : '0.82rem 0.88rem',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.85rem',
+                gap: '0.65rem',
                 minWidth: 0
               }}>
                 <div style={{
-                  width: isMobile ? 36 : 40,
-                  height: isMobile ? 36 : 40,
+                  width: isMobile ? 34 : 36,
+                  height: isMobile ? 34 : 36,
                   borderRadius: '10px',
                   background: 'rgba(99, 102, 241, 0.15)',
                   color: '#6366f1',
@@ -3740,18 +3740,18 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
                   justifyContent: 'center',
                   flexShrink: 0
                 }}>
-                  <Landmark size={isMobile ? 18 : 20} />
+                  <Landmark size={isMobile ? 16 : 18} />
                 </div>
                 <div style={{ minWidth: 0, flex: 1 }}>
-                  <span style={{ fontSize: isMobile ? '0.72rem' : '0.78rem', color: 'var(--text-secondary)', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <span style={{ fontSize: '0.69rem', color: 'var(--text-secondary)', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {flowWalletFilter === 'all' && 'Opening Balance (Combined)'}
                     {flowWalletFilter === 'Cash' && 'Cash Opening Balance'}
                     {flowWalletFilter === 'UPI' && 'Bank Opening Balance'}
                   </span>
-                  <strong style={{ fontSize: isMobile ? '1.1rem' : '1.25rem', color: '#6366f1', display: 'block', whiteSpace: 'nowrap' }}>
+                  <strong style={{ fontSize: isMobile ? '0.98rem' : 'clamp(0.9rem, 1.18vw, 1.06rem)', color: '#6366f1', display: 'block', whiteSpace: 'nowrap' }}>
                     {getCurrency()}{formatAmt(displayOpeningBalance)}
                   </strong>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', display: 'block', marginTop: '2px', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', display: 'block', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     Start of selected period
                   </span>
                 </div>
@@ -3762,15 +3762,15 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
                 background: 'rgba(16, 185, 129, 0.08)',
                 border: '1px solid rgba(16, 185, 129, 0.25)',
                 borderRadius: '12px',
-                padding: isMobile ? '0.85rem 0.95rem' : '1rem',
+                padding: isMobile ? '0.75rem 0.85rem' : '0.82rem 0.88rem',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.85rem',
+                gap: '0.65rem',
                 minWidth: 0
               }}>
                 <div style={{
-                  width: isMobile ? 36 : 40,
-                  height: isMobile ? 36 : 40,
+                  width: isMobile ? 34 : 36,
+                  height: isMobile ? 34 : 36,
                   borderRadius: '10px',
                   background: 'rgba(16, 185, 129, 0.15)',
                   color: '#10b981',
@@ -3779,18 +3779,18 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
                   justifyContent: 'center',
                   flexShrink: 0
                 }}>
-                  <ArrowDownLeft size={isMobile ? 18 : 20} />
+                  <ArrowDownLeft size={isMobile ? 16 : 18} />
                 </div>
                 <div style={{ minWidth: 0, flex: 1 }}>
-                  <span style={{ fontSize: isMobile ? '0.72rem' : '0.78rem', color: 'var(--text-secondary)', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <span style={{ fontSize: '0.69rem', color: 'var(--text-secondary)', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {flowWalletFilter === 'all' && 'Total Inflow (Combined)'}
                     {flowWalletFilter === 'Cash' && 'Cash Inflow'}
                     {flowWalletFilter === 'UPI' && 'UPI Inflow'}
                   </span>
-                  <strong style={{ fontSize: isMobile ? '1.1rem' : '1.25rem', color: '#10b981', display: 'block', whiteSpace: 'nowrap' }}>
+                  <strong style={{ fontSize: isMobile ? '0.98rem' : 'clamp(0.9rem, 1.18vw, 1.06rem)', color: '#10b981', display: 'block', whiteSpace: 'nowrap' }}>
                     +{getCurrency()}{formatAmt(activeLedger.inflow)}
                   </strong>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', display: 'block', marginTop: '2px', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', display: 'block', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     Deposits & incoming funds
                   </span>
                 </div>
@@ -3801,15 +3801,15 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
                 background: 'rgba(239, 68, 68, 0.08)',
                 border: '1px solid rgba(239, 68, 68, 0.25)',
                 borderRadius: '12px',
-                padding: isMobile ? '0.85rem 0.95rem' : '1rem',
+                padding: isMobile ? '0.75rem 0.85rem' : '0.82rem 0.88rem',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.85rem',
+                gap: '0.65rem',
                 minWidth: 0
               }}>
                 <div style={{
-                  width: isMobile ? 36 : 40,
-                  height: isMobile ? 36 : 40,
+                  width: isMobile ? 34 : 36,
+                  height: isMobile ? 34 : 36,
                   borderRadius: '10px',
                   background: 'rgba(239, 68, 68, 0.15)',
                   color: '#ef4444',
@@ -3818,18 +3818,18 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
                   justifyContent: 'center',
                   flexShrink: 0
                 }}>
-                  <ArrowUpRight size={isMobile ? 18 : 20} />
+                  <ArrowUpRight size={isMobile ? 16 : 18} />
                 </div>
                 <div style={{ minWidth: 0, flex: 1 }}>
-                  <span style={{ fontSize: isMobile ? '0.72rem' : '0.78rem', color: 'var(--text-secondary)', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <span style={{ fontSize: '0.69rem', color: 'var(--text-secondary)', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {flowWalletFilter === 'all' && 'Total Outflow (Combined)'}
                     {flowWalletFilter === 'Cash' && 'Cash Outflow'}
                     {flowWalletFilter === 'UPI' && 'UPI Outflow'}
                   </span>
-                  <strong style={{ fontSize: isMobile ? '1.1rem' : '1.25rem', color: '#ef4444', display: 'block', whiteSpace: 'nowrap' }}>
+                  <strong style={{ fontSize: isMobile ? '0.98rem' : 'clamp(0.9rem, 1.18vw, 1.06rem)', color: '#ef4444', display: 'block', whiteSpace: 'nowrap' }}>
                     -{getCurrency()}{formatAmt(activeLedger.outflow)}
                   </strong>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', display: 'block', marginTop: '2px', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', display: 'block', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     Payments & spent money
                   </span>
                 </div>
@@ -3840,15 +3840,15 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
                 background: displayClosingBalance >= 0 ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
                 border: `1px solid ${displayClosingBalance >= 0 ? 'rgba(16, 185, 129, 0.35)' : 'rgba(239, 68, 68, 0.35)'}`,
                 borderRadius: '12px',
-                padding: isMobile ? '0.85rem 0.95rem' : '1rem',
+                padding: isMobile ? '0.75rem 0.85rem' : '0.82rem 0.88rem',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.85rem',
+                gap: '0.65rem',
                 minWidth: 0
               }}>
                 <div style={{
-                  width: isMobile ? 36 : 40,
-                  height: isMobile ? 36 : 40,
+                  width: isMobile ? 34 : 36,
+                  height: isMobile ? 34 : 36,
                   borderRadius: '10px',
                   background: displayClosingBalance >= 0 ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
                   color: displayClosingBalance >= 0 ? '#10b981' : '#ef4444',
@@ -3857,18 +3857,18 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
                   justifyContent: 'center',
                   flexShrink: 0
                 }}>
-                  <Wallet size={isMobile ? 18 : 20} />
+                  <Wallet size={isMobile ? 16 : 18} />
                 </div>
                 <div style={{ minWidth: 0, flex: 1 }}>
-                  <span style={{ fontSize: isMobile ? '0.72rem' : '0.78rem', color: 'var(--text-secondary)', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <span style={{ fontSize: '0.69rem', color: 'var(--text-secondary)', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {flowWalletFilter === 'all' && (flowFilterType === 'all' ? 'Current Available Balance' : 'Ending Balance (Combined)')}
                     {flowWalletFilter === 'Cash' && (flowFilterType === 'all' ? 'Cash Available Balance' : 'Cash Ending Balance')}
                     {flowWalletFilter === 'UPI' && (flowFilterType === 'all' ? 'Current Bank Balance' : 'Bank Ending Balance')}
                   </span>
-                  <strong style={{ fontSize: isMobile ? '1.15rem' : '1.25rem', color: displayClosingBalance >= 0 ? '#10b981' : '#ef4444', display: 'block', whiteSpace: 'nowrap' }}>
+                  <strong style={{ fontSize: isMobile ? '0.98rem' : 'clamp(0.9rem, 1.18vw, 1.06rem)', color: displayClosingBalance >= 0 ? '#10b981' : '#ef4444', display: 'block', whiteSpace: 'nowrap' }}>
                     {getCurrency()}{formatAmt(displayClosingBalance)}
                   </strong>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', display: 'block', marginTop: '2px', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', display: 'block', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {flowFilterType === 'all' ? 'Present account balance' : 'End of selected period'}
                   </span>
                 </div>
