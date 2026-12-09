@@ -966,26 +966,30 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
           backgroundColor: 'var(--card-bg, #fff)',
           border: '1px solid var(--card-border, #e2e8f0)',
           borderRadius: '10px',
-          padding: '0.65rem 0.85rem',
+          padding: isMobile ? '0.45rem 0.6rem' : '0.5rem 0.68rem',
           boxShadow: 'var(--card-shadow, 0 4px 12px rgba(0,0,0,0.1))',
-          fontSize: '0.85rem'
+          fontSize: isMobile ? '0.72rem' : '0.76rem',
+          minWidth: isMobile ? '140px' : '160px',
+          maxWidth: 'min(220px, 72vw)',
+          animation: 'tooltipPop 0.15s ease-out'
         }}>
-          <p style={{ margin: '0 0 0.4rem 0', fontWeight: 700, color: 'var(--text-primary)' }}>{label}</p>
-          <p style={{ margin: '0 0 0.25rem 0', color: '#10b981', display: 'flex', justifyContent: 'space-between', gap: '1.25rem' }}>
+          <p style={{ margin: '0 0 0.25rem 0', fontWeight: 700, fontSize: isMobile ? '0.75rem' : '0.8rem', color: 'var(--text-primary)' }}>{label}</p>
+          <p style={{ margin: '0 0 0.18rem 0', color: '#10b981', display: 'flex', justifyContent: 'space-between', gap: '0.65rem' }}>
             <span>Income :</span>
             <span style={{ fontWeight: 600 }}>{getCurrency()}{formatAmt(income)}</span>
           </p>
-          <p style={{ margin: '0 0 0.4rem 0', color: '#ef4444', display: 'flex', justifyContent: 'space-between', gap: '1.25rem' }}>
+          <p style={{ margin: '0 0 0.25rem 0', color: '#ef4444', display: 'flex', justifyContent: 'space-between', gap: '0.65rem' }}>
             <span>Spend :</span>
             <span style={{ fontWeight: 600 }}>{getCurrency()}{formatAmt(spend)}</span>
           </p>
           <div style={{
             borderTop: '1px solid var(--card-border, #e2e8f0)',
-            paddingTop: '0.35rem',
+            paddingTop: '0.25rem',
             display: 'flex',
             justifyContent: 'space-between',
-            gap: '1.25rem',
+            gap: '0.65rem',
             fontWeight: 700,
+            fontSize: isMobile ? '0.7rem' : '0.74rem',
             color: diff >= 0 ? '#10b981' : '#ef4444'
           }}>
             <span>{diff >= 0 ? 'Net Saved :' : 'Net Spend :'}</span>
@@ -1219,11 +1223,12 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
         <div style={{
           backgroundColor: 'var(--card-bg, #fff)',
           border: '1px solid var(--card-border, #e2e8f0)',
-          borderRadius: '12px',
-          padding: '0.75rem 0.95rem',
-          boxShadow: 'var(--card-shadow, 0 8px 24px rgba(0,0,0,0.12))',
-          fontSize: '0.82rem',
-          minWidth: '200px',
+          borderRadius: '10px',
+          padding: isMobile ? '0.45rem 0.6rem' : '0.52rem 0.7rem',
+          boxShadow: 'var(--card-shadow, 0 6px 18px rgba(0,0,0,0.12))',
+          fontSize: isMobile ? '0.7rem' : '0.75rem',
+          minWidth: isMobile ? '150px' : '168px',
+          maxWidth: 'min(225px, 72vw)',
           animation: 'tooltipPop 0.15s ease-out'
         }}>
           {/* Header: Date + Txn count */}
@@ -1231,18 +1236,19 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: '0.45rem',
-            paddingBottom: '0.35rem',
+            gap: '0.45rem',
+            marginBottom: '0.28rem',
+            paddingBottom: '0.22rem',
             borderBottom: '1px solid var(--card-border)'
           }}>
-            <span style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '0.88rem' }}>
+            <span style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: isMobile ? '0.74rem' : '0.78rem' }}>
               {data.fullDate || data.label}
             </span>
             <span style={{
-              fontSize: '0.72rem',
+              fontSize: '0.65rem',
               fontWeight: 600,
-              padding: '1px 6px',
-              borderRadius: '10px',
+              padding: '1px 5px',
+              borderRadius: '8px',
               background: 'var(--empty-state-bg)',
               color: 'var(--text-muted)'
             }}>
@@ -1255,15 +1261,16 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: '0.45rem',
-            padding: '0.3rem 0.5rem',
+            gap: '0.45rem',
+            marginBottom: '0.28rem',
+            padding: '0.2rem 0.4rem',
             borderRadius: '6px',
             background: isSpend ? 'rgba(239, 68, 68, 0.08)' : 'rgba(16, 185, 129, 0.08)'
           }}>
             <span style={{ fontWeight: 700, color: isSpend ? 'var(--danger)' : 'var(--success)' }}>
               {isSpend ? 'Total Spend :' : 'Total Income :'}
             </span>
-            <span style={{ fontWeight: 800, fontSize: '0.92rem', color: isSpend ? 'var(--danger)' : 'var(--success)' }}>
+            <span style={{ fontWeight: 800, fontSize: isMobile ? '0.76rem' : '0.8rem', color: isSpend ? 'var(--danger)' : 'var(--success)' }}>
               {getCurrency()}{formatAmt(totalAmount)}
             </span>
           </div>
@@ -1273,17 +1280,18 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: '0.25rem',
-            padding: '0.15rem 0.4rem',
-            fontSize: '0.78rem'
+            gap: '0.45rem',
+            marginBottom: '0.16rem',
+            padding: '0.08rem 0.3rem',
+            fontSize: isMobile ? '0.68rem' : '0.72rem'
           }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#f59e0b', display: 'inline-block' }} />
+            <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'var(--text-secondary)' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#f59e0b', display: 'inline-block', flexShrink: 0 }} />
               Cash {isSpend ? 'Spend :' : 'Income :'}
             </span>
             <span style={{ fontWeight: 700, color: '#f59e0b' }}>
               {getCurrency()}{formatAmt(cashAmount)}
-              {totalAmount > 0 && <span style={{ fontSize: '0.7rem', opacity: 0.8, marginLeft: '4px' }}>({cashPct}%)</span>}
+              {totalAmount > 0 && <span style={{ fontSize: '0.64rem', opacity: 0.8, marginLeft: '3px' }}>({cashPct}%)</span>}
             </span>
           </div>
 
@@ -1292,17 +1300,18 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: '0.35rem',
-            padding: '0.15rem 0.4rem',
-            fontSize: '0.78rem'
+            gap: '0.45rem',
+            marginBottom: '0.24rem',
+            padding: '0.08rem 0.3rem',
+            fontSize: isMobile ? '0.68rem' : '0.72rem'
           }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: isSpend ? 'var(--danger)' : '#3b82f6', display: 'inline-block' }} />
+            <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'var(--text-secondary)' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: isSpend ? 'var(--danger)' : '#3b82f6', display: 'inline-block', flexShrink: 0 }} />
               UPI {isSpend ? 'Spend :' : 'Income :'}
             </span>
             <span style={{ fontWeight: 700, color: isSpend ? 'var(--danger)' : '#3b82f6' }}>
               {getCurrency()}{formatAmt(upiAmount)}
-              {totalAmount > 0 && <span style={{ fontSize: '0.7rem', opacity: 0.8, marginLeft: '4px' }}>({upiPct}%)</span>}
+              {totalAmount > 0 && <span style={{ fontSize: '0.64rem', opacity: 0.8, marginLeft: '3px' }}>({upiPct}%)</span>}
             </span>
           </div>
 
@@ -1310,11 +1319,12 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
           {avg > 0 && totalAmount > 0 && (
             <div style={{
               borderTop: '1px solid var(--card-border, #e2e8f0)',
-              paddingTop: '0.35rem',
+              paddingTop: '0.24rem',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              fontSize: '0.74rem',
+              gap: '0.45rem',
+              fontSize: isMobile ? '0.65rem' : '0.68rem',
               color: isAbove ? (isSpend ? 'var(--danger)' : 'var(--success)') : 'var(--text-muted)'
             }}>
               <span>{isMonthly ? 'vs Monthly Avg :' : 'vs Daily Avg :'}</span>
@@ -1339,29 +1349,31 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
         <div style={{
           backgroundColor: 'var(--card-bg, #fff)',
           border: '1px solid var(--card-border, #e2e8f0)',
-          borderRadius: '12px',
-          padding: '0.75rem 0.95rem',
-          boxShadow: 'var(--card-shadow, 0 8px 24px rgba(0,0,0,0.12))',
-          fontSize: '0.82rem',
-          minWidth: '190px',
+          borderRadius: '10px',
+          padding: isMobile ? '0.45rem 0.6rem' : '0.52rem 0.7rem',
+          boxShadow: 'var(--card-shadow, 0 6px 18px rgba(0,0,0,0.12))',
+          fontSize: isMobile ? '0.7rem' : '0.75rem',
+          minWidth: isMobile ? '150px' : '168px',
+          maxWidth: 'min(225px, 72vw)',
           animation: 'tooltipPop 0.15s ease-out'
         }}>
           <div style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: '0.45rem',
-            paddingBottom: '0.35rem',
+            gap: '0.45rem',
+            marginBottom: '0.28rem',
+            paddingBottom: '0.22rem',
             borderBottom: '1px solid var(--card-border)'
           }}>
-            <span style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '0.88rem' }}>
+            <span style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: isMobile ? '0.74rem' : '0.78rem' }}>
               {data.fullName || data.day}
             </span>
             <span style={{
-              fontSize: '0.72rem',
+              fontSize: '0.65rem',
               fontWeight: 600,
-              padding: '1px 6px',
-              borderRadius: '10px',
+              padding: '1px 5px',
+              borderRadius: '8px',
               background: data.isWeekend ? 'rgba(239, 68, 68, 0.1)' : 'var(--empty-state-bg)',
               color: data.isWeekend ? 'var(--danger)' : 'var(--text-muted)'
             }}>
@@ -1373,22 +1385,23 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: '0.45rem',
-            padding: '0.3rem 0.5rem',
+            gap: '0.45rem',
+            marginBottom: '0.28rem',
+            padding: '0.2rem 0.4rem',
             borderRadius: '6px',
             background: isSpend ? 'rgba(239, 68, 68, 0.08)' : 'rgba(16, 185, 129, 0.08)'
           }}>
             <span style={{ fontWeight: 700, color: isSpend ? 'var(--danger)' : 'var(--success)' }}>
               {isSpend ? 'Total Spend :' : 'Total Income :'}
             </span>
-            <span style={{ fontWeight: 800, fontSize: '0.92rem', color: isSpend ? 'var(--danger)' : 'var(--success)' }}>
+            <span style={{ fontWeight: 800, fontSize: isMobile ? '0.76rem' : '0.8rem', color: isSpend ? 'var(--danger)' : 'var(--success)' }}>
               {getCurrency()}{formatAmt(totalAmt)}
             </span>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem', padding: '0.15rem 0.4rem', fontSize: '0.78rem' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#f59e0b', display: 'inline-block' }} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.45rem', marginBottom: '0.16rem', padding: '0.08rem 0.3rem', fontSize: isMobile ? '0.68rem' : '0.72rem' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'var(--text-secondary)' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#f59e0b', display: 'inline-block', flexShrink: 0 }} />
               Cash {isSpend ? 'Spend :' : 'Income :'}
             </span>
             <span style={{ fontWeight: 700, color: '#f59e0b' }}>
@@ -1396,9 +1409,9 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
             </span>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem', padding: '0.15rem 0.4rem', fontSize: '0.78rem' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: isSpend ? 'var(--danger)' : '#3b82f6', display: 'inline-block' }} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.45rem', marginBottom: '0.24rem', padding: '0.08rem 0.3rem', fontSize: isMobile ? '0.68rem' : '0.72rem' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'var(--text-secondary)' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: isSpend ? 'var(--danger)' : '#3b82f6', display: 'inline-block', flexShrink: 0 }} />
               UPI {isSpend ? 'Spend :' : 'Income :'}
             </span>
             <span style={{ fontWeight: 700, color: isSpend ? 'var(--danger)' : '#3b82f6' }}>
@@ -1408,11 +1421,11 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
 
           <div style={{
             borderTop: '1px solid var(--card-border, #e2e8f0)',
-            paddingTop: '0.35rem',
+            paddingTop: '0.24rem',
             display: 'flex',
             justifyContent: 'space-between',
-            gap: '1.25rem',
-            fontSize: '0.74rem',
+            gap: '0.55rem',
+            fontSize: isMobile ? '0.65rem' : '0.68rem',
             color: 'var(--text-secondary)'
           }}>
             <span>Share & Count :</span>
@@ -1436,25 +1449,27 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
         <div style={{
           backgroundColor: 'var(--card-bg, #fff)',
           border: '1px solid var(--card-border, #e2e8f0)',
-          borderRadius: '12px',
-          padding: '0.75rem 0.95rem',
-          boxShadow: 'var(--card-shadow, 0 8px 24px rgba(0,0,0,0.12))',
-          fontSize: '0.82rem',
-          minWidth: '200px',
+          borderRadius: '10px',
+          padding: isMobile ? '0.45rem 0.6rem' : '0.52rem 0.7rem',
+          boxShadow: 'var(--card-shadow, 0 6px 18px rgba(0,0,0,0.12))',
+          fontSize: isMobile ? '0.7rem' : '0.75rem',
+          minWidth: isMobile ? '150px' : '168px',
+          maxWidth: 'min(225px, 72vw)',
           animation: 'tooltipPop 0.15s ease-out'
         }}>
           <div style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: '0.45rem',
-            paddingBottom: '0.35rem',
+            gap: '0.45rem',
+            marginBottom: '0.28rem',
+            paddingBottom: '0.22rem',
             borderBottom: '1px solid var(--card-border)'
           }}>
-            <span style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '0.88rem' }}>
+            <span style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: isMobile ? '0.74rem' : '0.78rem' }}>
               {data.fullDate || data.label}
             </span>
-            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+            <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 600 }}>
               Cumulative
             </span>
           </div>
@@ -1463,22 +1478,23 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: '0.45rem',
-            padding: '0.3rem 0.5rem',
+            gap: '0.45rem',
+            marginBottom: '0.28rem',
+            padding: '0.2rem 0.4rem',
             borderRadius: '6px',
             background: isSpend ? 'rgba(239, 68, 68, 0.08)' : 'rgba(16, 185, 129, 0.08)'
           }}>
             <span style={{ fontWeight: 700, color: isSpend ? 'var(--danger)' : 'var(--success)' }}>
               {isSpend ? 'Total Spent :' : 'Total Income :'}
             </span>
-            <span style={{ fontWeight: 800, fontSize: '0.92rem', color: isSpend ? 'var(--danger)' : 'var(--success)' }}>
+            <span style={{ fontWeight: 800, fontSize: isMobile ? '0.76rem' : '0.8rem', color: isSpend ? 'var(--danger)' : 'var(--success)' }}>
               {getCurrency()}{formatAmt(totalActual)}
             </span>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem', padding: '0.15rem 0.4rem', fontSize: '0.78rem' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#f59e0b', display: 'inline-block' }} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.45rem', marginBottom: '0.16rem', padding: '0.08rem 0.3rem', fontSize: isMobile ? '0.68rem' : '0.72rem' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'var(--text-secondary)' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#f59e0b', display: 'inline-block', flexShrink: 0 }} />
               Cash Cumulative :
             </span>
             <span style={{ fontWeight: 700, color: '#f59e0b' }}>
@@ -1486,9 +1502,9 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
             </span>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem', padding: '0.15rem 0.4rem', fontSize: '0.78rem' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: isSpend ? 'var(--danger)' : '#3b82f6', display: 'inline-block' }} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.45rem', marginBottom: '0.24rem', padding: '0.08rem 0.3rem', fontSize: isMobile ? '0.68rem' : '0.72rem' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'var(--text-secondary)' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: isSpend ? 'var(--danger)' : '#3b82f6', display: 'inline-block', flexShrink: 0 }} />
               UPI Cumulative :
             </span>
             <span style={{ fontWeight: 700, color: isSpend ? 'var(--danger)' : '#3b82f6' }}>
@@ -1498,11 +1514,12 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
 
           <div style={{
             borderTop: '1px solid var(--card-border, #e2e8f0)',
-            paddingTop: '0.35rem',
+            paddingTop: '0.24rem',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            fontSize: '0.74rem',
+            gap: '0.45rem',
+            fontSize: isMobile ? '0.65rem' : '0.68rem',
             color: 'var(--text-muted)'
           }}>
             <span>Steady Pace Target :</span>
@@ -1513,7 +1530,8 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            fontSize: '0.74rem',
+            gap: '0.45rem',
+            fontSize: isMobile ? '0.65rem' : '0.68rem',
             color: isAhead ? (isSpend ? 'var(--danger)' : 'var(--success)') : 'var(--text-muted)',
             marginTop: '2px'
           }}>
@@ -1843,7 +1861,7 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
                       />
                       <Tooltip 
                         cursor={{ fill: 'var(--hover-bg)' }}
-                        contentStyle={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: '8px', color: 'var(--text-primary)' }}
+                        contentStyle={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: '8px', color: 'var(--text-primary)', padding: '0.4rem 0.6rem', fontSize: isMobile ? '0.72rem' : '0.76rem' }}
                         formatter={(value) => [`${getCurrency()}${formatAmt(value)}`, 'Spent']}
                       />
                       <Bar dataKey="value" fill="var(--danger)" barSize={68} maxBarSize={75} radius={[6, 6, 0, 0]}>
@@ -2643,7 +2661,7 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
                       />
                       <Tooltip 
                         cursor={{ fill: 'var(--hover-bg)' }}
-                        contentStyle={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: '8px', color: 'var(--text-primary)' }}
+                        contentStyle={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: '8px', color: 'var(--text-primary)', padding: '0.4rem 0.6rem', fontSize: isMobile ? '0.72rem' : '0.76rem' }}
                         formatter={(value) => [`${getCurrency()}${formatAmt(value)}`, 'Income']}
                       />
                       <Bar dataKey="value" fill="var(--success)" barSize={68} maxBarSize={75} radius={[6, 6, 0, 0]}>

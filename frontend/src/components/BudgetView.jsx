@@ -197,7 +197,7 @@ const BudgetView = ({ transactions: initialTransactions }) => {
     if (active && payload && payload.length) {
       const data = payload[0].payload;
       return (
-        <div style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', padding: '0.75rem', borderRadius: '8px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+        <div style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', padding: '0.45rem 0.65rem', borderRadius: '8px', boxShadow: '0 4px 10px rgba(0,0,0,0.1)', fontSize: '0.76rem', maxWidth: 'min(200px, 70vw)' }}>
           <p style={{ margin: 0, fontWeight: '600', color: 'var(--text-primary)' }}>{data.name} {data.excluded ? '(Excluded)' : ''}</p>
           <p style={{ margin: 0, color: 'var(--text-secondary)' }}>{currency}{data.value.toLocaleString()}</p>
         </div>
