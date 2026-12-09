@@ -1330,31 +1330,31 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
         <div style={{
           backgroundColor: 'var(--card-bg, #fff)',
           border: '1px solid var(--card-border, #e2e8f0)',
-          borderRadius: '10px',
-          padding: isMobile ? '0.45rem 0.6rem' : '0.52rem 0.7rem',
-          boxShadow: 'var(--card-shadow, 0 6px 18px rgba(0,0,0,0.12))',
-          fontSize: isMobile ? '0.7rem' : '0.75rem',
-          minWidth: isMobile ? '155px' : '175px',
-          maxWidth: 'min(230px, 74vw)',
+          borderRadius: '8px',
+          padding: isMobile ? '0.35rem 0.48rem' : '0.38rem 0.54rem',
+          boxShadow: 'var(--card-shadow, 0 4px 12px rgba(0,0,0,0.12))',
+          fontSize: isMobile ? '0.64rem' : '0.68rem',
+          minWidth: isMobile ? '132px' : '148px',
+          maxWidth: 'min(192px, 66vw)',
           animation: 'tooltipPop 0.15s ease-out'
         }}>
           <div style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            gap: '0.45rem',
-            marginBottom: '0.28rem',
-            paddingBottom: '0.22rem',
+            gap: '0.35rem',
+            marginBottom: '0.2rem',
+            paddingBottom: '0.16rem',
             borderBottom: '1px solid var(--card-border)'
           }}>
-            <span style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: isMobile ? '0.74rem' : '0.78rem' }}>
+            <span style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: isMobile ? '0.68rem' : '0.72rem' }}>
               {data.fullDate || data.label}
             </span>
             <span style={{
-              fontSize: '0.65rem',
+              fontSize: '0.58rem',
               fontWeight: 600,
-              padding: '1px 5px',
-              borderRadius: '8px',
+              padding: '1px 4px',
+              borderRadius: '6px',
               background: 'var(--empty-state-bg)',
               color: 'var(--text-muted)'
             }}>
@@ -1362,23 +1362,23 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
             </span>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.45rem', marginBottom: '0.16rem', fontSize: isMobile ? '0.68rem' : '0.72rem' }}>
-            <span style={{ fontWeight: 700, color: '#10b981' }}>Income :</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.35rem', marginBottom: '0.1rem', fontSize: isMobile ? '0.62rem' : '0.66rem' }}>
+            <span style={{ fontWeight: 700, color: '#10b981' }}>Income:</span>
             <span style={{ fontWeight: 700, color: '#10b981' }}>+{getCurrency()}{formatAmt(data.income)}</span>
           </div>
           {flowWalletFilter === 'all' && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.45rem', marginBottom: '0.22rem', paddingLeft: '0.35rem', fontSize: '0.64rem', color: 'var(--text-muted)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.35rem', marginBottom: '0.14rem', paddingLeft: '0.25rem', fontSize: '0.58rem', color: 'var(--text-muted)' }}>
               <span>Cash: {getCurrency()}{formatCompactAmt(data.cashIn)}</span>
               <span>UPI: {getCurrency()}{formatCompactAmt(data.upiIn)}</span>
             </div>
           )}
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.45rem', marginBottom: '0.16rem', fontSize: isMobile ? '0.68rem' : '0.72rem' }}>
-            <span style={{ fontWeight: 700, color: '#ef4444' }}>Spend :</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.35rem', marginBottom: '0.1rem', fontSize: isMobile ? '0.62rem' : '0.66rem' }}>
+            <span style={{ fontWeight: 700, color: '#ef4444' }}>Spend:</span>
             <span style={{ fontWeight: 700, color: '#ef4444' }}>-{getCurrency()}{formatAmt(data.spend)}</span>
           </div>
           {flowWalletFilter === 'all' && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.45rem', marginBottom: '0.24rem', paddingLeft: '0.35rem', fontSize: '0.64rem', color: 'var(--text-muted)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.35rem', marginBottom: '0.16rem', paddingLeft: '0.25rem', fontSize: '0.58rem', color: 'var(--text-muted)' }}>
               <span>Cash: {getCurrency()}{formatCompactAmt(data.cashOut)}</span>
               <span>UPI: {getCurrency()}{formatCompactAmt(data.upiOut)}</span>
             </div>
@@ -1386,16 +1386,16 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
 
           <div style={{
             borderTop: '1px solid var(--card-border, #e2e8f0)',
-            paddingTop: '0.24rem',
+            paddingTop: '0.16rem',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            gap: '0.45rem',
+            gap: '0.35rem',
             fontWeight: 700,
-            fontSize: isMobile ? '0.68rem' : '0.72rem',
+            fontSize: isMobile ? '0.62rem' : '0.66rem',
             color: diff >= 0 ? '#10b981' : '#ef4444'
           }}>
-            <span>{diff >= 0 ? 'Net Saved :' : 'Net Spend :'}</span>
+            <span>{diff >= 0 ? 'Net Saved:' : 'Net Spend:'}</span>
             <span>{diff >= 0 ? '+' : '-'}{getCurrency()}{formatAmt(Math.abs(diff))}</span>
           </div>
         </div>
@@ -3615,6 +3615,8 @@ const AnalysisView = ({ refreshTrigger, balances }) => {
                       />
                       <Tooltip
                         content={<CustomFlowPulseTooltip />}
+                        position={{ y: 4 }}
+                        wrapperStyle={{ pointerEvents: 'none', zIndex: 30 }}
                         cursor={{ stroke: 'rgba(59, 130, 246, 0.4)', strokeWidth: 1.5, strokeDasharray: '4 4' }}
                       />
                       <Legend wrapperStyle={{ fontSize: isMobile ? '0.75rem' : '0.84rem', paddingTop: '6px' }} />
