@@ -41,6 +41,7 @@ const CashView = ({ refreshAllData, transactions, txLoading, handleDeleteTransac
           onEditComplete={refreshAllData}
           hideWallet={true}
           hideRef={true}
+          hidePayee={true}
         />
       </div>
     </div>

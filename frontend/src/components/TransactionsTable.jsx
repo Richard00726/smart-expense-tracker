@@ -346,6 +346,7 @@ const TransactionsTable = ({
   hideActions = false, 
   hideWallet = false,
   hideRef = false,
+  hidePayee = false,
   filterElement,
   isBankSyncTable = false
 }) => {
@@ -540,7 +541,7 @@ const TransactionsTable = ({
               <tr>
                 <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Date</th>
                 {!shouldHideWallet && <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Wallet</th>}
-                <th style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Payee</th>
+                {!hidePayee && <th style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Payee</th>}
                 {!shouldHideCategory && <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Category</th>}
                 {!shouldHideRef && <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Ref / UTR</th>}
                 <th style={{ textAlign: 'center', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Type</th>
@@ -578,11 +579,13 @@ const TransactionsTable = ({
                         </span>
                       </td>
                     )}
-                    <td>
-                      <span className="payee-title">
-                        {payee}
-                      </span>
-                    </td>
+                    {!hidePayee && (
+                      <td>
+                        <span className="payee-title">
+                          {payee}
+                        </span>
+                      </td>
+                    )}
                     {!shouldHideCategory && (
                       <td style={{ whiteSpace: 'nowrap' }}>
                         {tx.category ? (
