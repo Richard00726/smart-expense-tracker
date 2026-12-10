@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { PlusCircle, MinusCircle, PartyPopper, AlertCircle, Edit2 } from 'lucide-react';
+import { PlusCircle, MinusCircle, PartyPopper, AlertCircle, Edit2, ChevronDown } from 'lucide-react';
 import { createTransaction, updateTransaction, getCurrency } from '../services/api';
 
 const TransactionForm = ({ onTransactionComplete, type, onTypeChange, hideToggle, editData, onCancel, fixedWallet }) => {
@@ -13,7 +13,19 @@ const TransactionForm = ({ onTransactionComplete, type, onTypeChange, hideToggle
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [toast, setToast] = useState(null);
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const categoryDropdownRef = useRef(null);
   const isSubmittingRef = React.useRef(false);
+
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      if (categoryDropdownRef.current && !categoryDropdownRef.current.contains(e.target)) {
+        setCategoryOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
 
   const incomeCategories = [
     'UPI Received',
@@ -221,18 +233,89 @@ const TransactionForm = ({ onTransactionComplete, type, onTypeChange, hideToggle
           />
         </div>
 
-        <div className="form-group">
+        <div className="form-group" ref={categoryDropdownRef} style={{ position: 'relative' }}>
           <label className="form-label">Category {type === 'credit' && '(Optional)'}</label>
-          <select
+          <button
+            type="button"
             className="form-control"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            onClick={() => setCategoryOpen(prev => !prev)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              textAlign: 'left',
+              cursor: 'pointer',
+              color: category ? 'var(--text-primary)' : 'var(--text-muted)'
+            }}
           >
-            <option value="">Select Category {type === 'credit' ? '(Optional)' : ''}</option>
-            {categories.map(cat => (
-              <option key={cat} value={cat}>{cat}</option>
-            ))}
-          </select>
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {category || `Select Category ${type === 'credit' ? '(Optional)' : ''}`}
+            </span>
+            <ChevronDown size={16} style={{ flexShrink: 0, transform: categoryOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s ease' }} />
+          </button>
+
+          {categoryOpen && (
+            <div
+              style={{
+                position: 'absolute',
+                top: 'calc(100% + 4px)',
+                left: 0,
+                right: 0,
+                maxHeight: '215px',
+                overflowY: 'auto',
+                background: 'var(--card-bg, #fff)',
+                border: '1px solid var(--card-border, #e2e8f0)',
+                borderRadius: '10px',
+                boxShadow: '0 10px 28px rgba(0,0,0,0.14)',
+                zIndex: 60,
+                padding: '4px'
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => { setCategory(''); setCategoryOpen(false); }}
+                style={{
+                  width: '100%',
+                  textAlign: 'left',
+                  padding: '0.45rem 0.7rem',
+                  fontSize: '0.82rem',
+                  border: 'none',
+                  borderRadius: '7px',
+                  background: !category ? 'var(--empty-state-bg)' : 'transparent',
+                  color: 'var(--text-muted)',
+                  cursor: 'pointer'
+                }}
+              >
+                Select Category {type === 'credit' ? '(Optional)' : ''}
+              </button>
+              {categories.map(cat => {
+                const isSelected = category === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => { setCategory(cat); setCategoryOpen(false); }}
+                    style={{
+                      width: '100%',
+                      textAlign: 'left',
+                      padding: '0.45rem 0.7rem',
+                      fontSize: '0.84rem',
+                      fontWeight: isSelected ? 700 : 500,
+                      border: 'none',
+                      borderRadius: '7px',
+                      background: isSelected ? 'rgba(59, 130, 246, 0.12)' : 'transparent',
+                      color: isSelected ? 'var(--accent-primary, #2563eb)' : 'var(--text-primary)',
+                      cursor: 'pointer',
+                      display: 'block'
+                    }}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {category === 'Other' && (
             <input
               type="text"
