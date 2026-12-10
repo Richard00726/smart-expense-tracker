@@ -995,6 +995,7 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
   // Bottom Table (Auto Bank & UPI Transactions) Filter State
   const [txFilterType, setTxFilterType] = useState('all');
   const [txFilterValue, setTxFilterValue] = useState('');
+  const [txDirectionFilter, setTxDirectionFilter] = useState('all'); // 'all', 'debit', 'credit'
   const [userChangedTxMonth, setUserChangedTxMonth] = useState(false);
 
   const isNoticeDismissed = useMemo(() => {
@@ -1261,31 +1262,29 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
     return `Bank e-statement (${oldest} to ${newest}) is fetched!`;
   }, [availableMonths]);
 
-  const displayedAutoTransactions = useMemo(() => {
-    if (txFilterType === 'all') return autoTransactions;
+  const filterByTxDateAndType = (list) => {
+    const dirFiltered = txDirectionFilter === 'all'
+      ? list
+      : list.filter(tx => (tx.type || '').toLowerCase() === txDirectionFilter);
+
+    if (txFilterType === 'all') return dirFiltered;
 
     if (txFilterType === 'today') {
-      return autoTransactions.filter(tx => {
-        return getLocalDateKey(tx.date || tx.txnDate) === todayLocalDateStr;
-      });
+      return dirFiltered.filter(tx => getLocalDateKey(tx.date || tx.txnDate) === todayLocalDateStr);
     }
 
     if (txFilterType === 'day') {
-      if (!txFilterValue) return autoTransactions;
-      return autoTransactions.filter(tx => {
-        return getLocalDateKey(tx.date || tx.txnDate) === txFilterValue;
-      });
+      if (!txFilterValue) return dirFiltered;
+      return dirFiltered.filter(tx => getLocalDateKey(tx.date || tx.txnDate) === txFilterValue);
     }
 
     if (txFilterType === 'month') {
-      return autoTransactions.filter(tx => {
-        return getLocalMonthKey(tx.date || tx.txnDate) === effectiveTxMonth;
-      });
+      return dirFiltered.filter(tx => getLocalMonthKey(tx.date || tx.txnDate) === effectiveTxMonth);
     }
 
     if (txFilterType === 'year' || txFilterType === 'period') {
-      if (!txFilterValue) return autoTransactions;
-      return autoTransactions.filter(tx => {
+      if (!txFilterValue) return dirFiltered;
+      return dirFiltered.filter(tx => {
         const d = new Date(tx.date || tx.txnDate);
         return !isNaN(d.getTime()) && d.getFullYear().toString() === String(txFilterValue);
       });
@@ -1293,55 +1292,22 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
 
     if (txFilterType === 'custom' && txFilterValue) {
       const [fromStr, toStr] = txFilterValue.split(':');
-      return autoTransactions.filter(tx => {
+      return dirFiltered.filter(tx => {
         const dKey = getLocalDateKey(tx.date || tx.txnDate);
         return (!fromStr || dKey >= fromStr) && (!toStr || dKey <= toStr);
       });
     }
 
-    return autoTransactions;
-  }, [autoTransactions, txFilterType, txFilterValue, effectiveTxMonth, todayLocalDateStr]);
+    return dirFiltered;
+  };
+
+  const displayedAutoTransactions = useMemo(() => {
+    return filterByTxDateAndType(autoTransactions);
+  }, [autoTransactions, txFilterType, txFilterValue, txDirectionFilter, effectiveTxMonth, todayLocalDateStr]);
 
   const displayedUpiTransactions = useMemo(() => {
-    if (txFilterType === 'all') return upiTransactions;
-
-    if (txFilterType === 'today') {
-      return upiTransactions.filter(tx => {
-        return getLocalDateKey(tx.date || tx.txnDate) === todayLocalDateStr;
-      });
-    }
-
-    if (txFilterType === 'day') {
-      if (!txFilterValue) return upiTransactions;
-      return upiTransactions.filter(tx => {
-        return getLocalDateKey(tx.date || tx.txnDate) === txFilterValue;
-      });
-    }
-
-    if (txFilterType === 'month') {
-      return upiTransactions.filter(tx => {
-        return getLocalMonthKey(tx.date || tx.txnDate) === effectiveTxMonth;
-      });
-    }
-
-    if (txFilterType === 'year' || txFilterType === 'period') {
-      if (!txFilterValue) return upiTransactions;
-      return upiTransactions.filter(tx => {
-        const d = new Date(tx.date || tx.txnDate);
-        return !isNaN(d.getTime()) && d.getFullYear().toString() === String(txFilterValue);
-      });
-    }
-
-    if (txFilterType === 'custom' && txFilterValue) {
-      const [fromStr, toStr] = txFilterValue.split(':');
-      return upiTransactions.filter(tx => {
-        const dKey = getLocalDateKey(tx.date || tx.txnDate);
-        return (!fromStr || dKey >= fromStr) && (!toStr || dKey <= toStr);
-      });
-    }
-
-    return upiTransactions;
-  }, [upiTransactions, txFilterType, txFilterValue, effectiveTxMonth, todayLocalDateStr]);
+    return filterByTxDateAndType(upiTransactions);
+  }, [upiTransactions, txFilterType, txFilterValue, txDirectionFilter, effectiveTxMonth, todayLocalDateStr]);
 
   const displayedDailySummaries = useMemo(() => {
     const list = effectiveDailySummaries;
@@ -1416,18 +1382,73 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
   );
 
   const renderTxFilterControls = () => (
-    <DateHierarchyFilter
-      filterType={txFilterType}
-      filterValue={txFilterValue}
-      onFilterChange={(newType, newValue) => {
-        setUserChangedTxMonth(true);
-        setTxFilterType(newType);
-        setTxFilterValue(newValue);
-      }}
-      transactions={upiTransactions}
-      dailySummaries={effectiveDailySummaries}
-      defaultMonthWithData={latestMonthWithData}
-    />
+    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+      <div
+        role="group"
+        aria-label="Filter transactions by type"
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          background: 'var(--empty-state-bg)',
+          border: '1px solid var(--card-border)',
+          borderRadius: '10px',
+          padding: '2px',
+          gap: '2px'
+        }}
+      >
+        {[
+          { key: 'all', label: 'All' },
+          { key: 'debit', label: 'Debit' },
+          { key: 'credit', label: 'Credit' }
+        ].map((opt) => {
+          const active = txDirectionFilter === opt.key;
+          const activeBg = opt.key === 'debit'
+            ? 'rgba(239, 68, 68, 0.14)'
+            : opt.key === 'credit'
+              ? 'rgba(16, 185, 129, 0.14)'
+              : 'var(--card-bg, #fff)';
+          const activeColor = opt.key === 'debit'
+            ? '#ef4444'
+            : opt.key === 'credit'
+              ? '#10b981'
+              : 'var(--text-primary)';
+          return (
+            <button
+              key={opt.key}
+              type="button"
+              onClick={() => setTxDirectionFilter(opt.key)}
+              style={{
+                border: 'none',
+                borderRadius: '8px',
+                padding: '0.28rem 0.62rem',
+                fontSize: '0.76rem',
+                fontWeight: active ? 700 : 600,
+                cursor: 'pointer',
+                background: active ? activeBg : 'transparent',
+                color: active ? activeColor : 'var(--text-secondary)',
+                boxShadow: active && opt.key === 'all' ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
+                transition: 'all 0.15s ease'
+              }}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <DateHierarchyFilter
+        filterType={txFilterType}
+        filterValue={txFilterValue}
+        onFilterChange={(newType, newValue) => {
+          setUserChangedTxMonth(true);
+          setTxFilterType(newType);
+          setTxFilterValue(newValue);
+        }}
+        transactions={upiTransactions}
+        dailySummaries={effectiveDailySummaries}
+        defaultMonthWithData={latestMonthWithData}
+      />
+    </div>
   );
 
   const renderBankDetailsCard = () => {
