@@ -540,7 +540,7 @@ const TransactionsTable = ({
               <tr>
                 <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Date</th>
                 {!shouldHideWallet && <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Wallet</th>}
-                <th style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Particulars & Payee</th>
+                <th style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Payee</th>
                 {!shouldHideCategory && <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Category</th>}
                 {!shouldHideRef && <th style={{ whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Ref / UTR</th>}
                 <th style={{ textAlign: 'center', whiteSpace: 'nowrap', position: 'sticky', top: 0, zIndex: 20, background: 'var(--table-header)' }}>Type</th>
@@ -582,11 +582,6 @@ const TransactionsTable = ({
                       <span className="payee-title">
                         {payee}
                       </span>
-                      {(tx.aiDescription || (tx.note && tx.note !== payee)) && (
-                        <span className="payee-subtitle" title={tx.note || ''}>
-                          {tx.aiDescription || tx.note}
-                        </span>
-                      )}
                     </td>
                     {!shouldHideCategory && (
                       <td style={{ whiteSpace: 'nowrap' }}>
@@ -674,13 +669,13 @@ const TransactionsTable = ({
             <div
               key={tx._id || tx.id}
               className="mobile-tx-card animate-fade-in"
-              onClick={() => { setCopiedRef(false); setSelectedTx(tx); }}
-              style={{ cursor: 'pointer' }}
+              onClick={isBankSyncTable ? () => { setCopiedRef(false); setSelectedTx(tx); } : undefined}
+              style={isBankSyncTable ? { cursor: 'pointer' } : undefined}
             >
               <div className="mobile-tx-card-top">
                 <div className="mobile-tx-title-area">
                   <span className="mobile-tx-payee">{payee}</span>
-                  {(tx.aiDescription || (tx.note && tx.note !== payee)) && (
+                  {isBankSyncTable && (tx.aiDescription || (tx.note && tx.note !== payee)) && (
                     <span className="mobile-tx-note">{tx.aiDescription || tx.note}</span>
                   )}
                 </div>
