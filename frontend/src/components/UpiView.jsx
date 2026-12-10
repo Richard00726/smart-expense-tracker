@@ -1887,9 +1887,6 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
 
                     {/* Right: Icon-only buttons for Info/Details and Drop Statement (no clumsy text) */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexShrink: 0 }}>
-                      {syncingGmail && (
-                        <span style={{ fontSize: '0.7rem', color: '#34d399', fontWeight: 600, marginRight: '0.2rem' }}>Syncing...</span>
-                      )}
                       {bankOverview?.customerDetails && (
                         <button
                           onClick={() => setShowBankDetails(b => !b)}
@@ -2294,28 +2291,6 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
                         flexWrap: 'wrap'
                       }}
                     >
-                      {syncingGmail && (
-                        <span
-                          style={{
-                            fontSize: '0.78rem',
-                            background: 'rgba(16, 185, 129, 0.1)',
-                            color: '#10b981',
-                            border: '1px solid rgba(16, 185, 129, 0.25)',
-                            padding: '0.35rem 0.75rem',
-                            borderRadius: '20px',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '0.35rem',
-                            fontWeight: 600,
-                            flexShrink: 0
-                          }}
-                          title="Automatically syncing daily bank statements in background"
-                        >
-                          <RefreshCw size={11} style={{ animation: 'spin 1s linear infinite' }} />
-                          Auto-syncing...
-                        </span>
-                      )}
-
                       {(bankOverview?.customerDetails || isConfigured) && (
                         <button
                           onClick={() => setShowBankDetails(b => !b)}
