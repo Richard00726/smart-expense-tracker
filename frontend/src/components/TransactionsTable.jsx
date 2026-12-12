@@ -887,19 +887,19 @@ const TransactionsTable = ({
           <div
             className="modal-content glass animate-fade-in"
             style={{
-              maxWidth: '460px',
+              maxWidth: '430px',
               width: 'calc(100% - 1.5rem)',
-              padding: '1.25rem',
-              maxHeight: '90dvh',
+              padding: '0.9rem 1.05rem',
+              maxHeight: '94dvh',
               overflowY: 'auto'
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '1rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.65rem', marginBottom: '0.65rem' }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>
+                <div style={{ fontSize: '0.66rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: '0.15rem' }}>
                   Transaction Details
                 </div>
-                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>
+                <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>
                   {getCleanPayee(selectedTx) || selectedTx.counterparty || selectedTx.note || 'Transaction'}
                 </h3>
               </div>
@@ -910,8 +910,8 @@ const TransactionsTable = ({
                   background: 'var(--empty-state-bg)',
                   border: '1px solid var(--card-border)',
                   borderRadius: '8px',
-                  width: '30px',
-                  height: '30px',
+                  width: '26px',
+                  height: '26px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -920,7 +920,7 @@ const TransactionsTable = ({
                   flexShrink: 0
                 }}
               >
-                <X size={16} />
+                <X size={14} />
               </button>
             </div>
 
@@ -928,23 +928,23 @@ const TransactionsTable = ({
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              padding: '0.85rem 1rem',
-              borderRadius: '12px',
+              padding: '0.55rem 0.8rem',
+              borderRadius: '10px',
               background: selectedTx.type === 'credit' ? 'rgba(16, 185, 129, 0.08)' : 'rgba(239, 68, 68, 0.08)',
               border: `1px solid ${selectedTx.type === 'credit' ? 'rgba(16, 185, 129, 0.25)' : 'rgba(239, 68, 68, 0.25)'}`,
-              marginBottom: '1rem'
+              marginBottom: '0.65rem'
             }}>
               <div>
-                <span className={`type-pill ${selectedTx.type === 'credit' ? 'type-credit' : 'type-debit'}`} style={{ fontSize: '0.7rem' }}>
+                <span className={`type-pill ${selectedTx.type === 'credit' ? 'type-credit' : 'type-debit'}`} style={{ fontSize: '0.65rem', padding: '0.15rem 0.45rem' }}>
                   {selectedTx.type === 'credit' ? 'CREDIT' : 'DEBIT'}
                 </span>
-                <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: '0.35rem' }}>
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '0.22rem' }}>
                   {new Date(selectedTx.date || selectedTx.txnDate).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' })}
                   {getDisplayTime(selectedTx) ? ` • ${getDisplayTime(selectedTx)}` : ''}
                 </div>
               </div>
               <div style={{
-                fontSize: '1.3rem',
+                fontSize: '1.12rem',
                 fontWeight: 800,
                 color: selectedTx.type === 'credit' ? '#10b981' : '#ef4444'
               }}>
@@ -952,22 +952,22 @@ const TransactionsTable = ({
               </div>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', fontSize: '0.82rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', paddingBottom: '0.5rem', borderBottom: '1px solid var(--card-border)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', fontSize: '0.76rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', paddingBottom: '0.38rem', borderBottom: '1px solid var(--card-border)' }}>
                 <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Category</span>
-                <span className="badge-category" style={getCategoryStyle(selectedTx.category)}>
+                <span className="badge-category" style={{ ...getCategoryStyle(selectedTx.category), fontSize: '0.7rem', padding: '0.18rem 0.5rem' }}>
                   {selectedTx.category || 'General'}
                 </span>
               </div>
 
               {selectedTx.aiDescription && (
-                <div style={{ paddingBottom: '0.5rem', borderBottom: '1px solid var(--card-border)' }}>
-                  <div style={{ color: 'var(--text-muted)', fontWeight: 600, marginBottom: '0.2rem' }}>Description</div>
-                  <div style={{ color: 'var(--text-primary)', lineHeight: 1.4 }}>{selectedTx.aiDescription}</div>
+                <div style={{ paddingBottom: '0.38rem', borderBottom: '1px solid var(--card-border)' }}>
+                  <div style={{ color: 'var(--text-muted)', fontWeight: 600, marginBottom: '0.12rem' }}>Description</div>
+                  <div style={{ color: 'var(--text-primary)', lineHeight: 1.32 }}>{selectedTx.aiDescription}</div>
                 </div>
               )}
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', paddingBottom: '0.5rem', borderBottom: '1px solid var(--card-border)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', paddingBottom: '0.38rem', borderBottom: '1px solid var(--card-border)' }}>
                 <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Balance After Txn</span>
                 <span style={{ fontWeight: 700, color: '#3b82f6' }}>
                   {selectedTx.balance !== null && selectedTx.balance !== undefined && !isNaN(selectedTx.balance)
@@ -976,11 +976,11 @@ const TransactionsTable = ({
                 </span>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', paddingBottom: '0.5rem', borderBottom: '1px solid var(--card-border)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', paddingBottom: '0.38rem', borderBottom: '1px solid var(--card-border)' }}>
                 <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Ref / UTR</span>
                 {getRefNo(selectedTx) ? (
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-                    <span className="ref-code">{getRefNo(selectedTx)}</span>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <span className="ref-code" style={{ fontSize: '0.72rem', padding: '0.15rem 0.42rem' }}>{getRefNo(selectedTx)}</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -991,7 +991,7 @@ const TransactionsTable = ({
                       title="Copy Ref / UTR"
                       style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', padding: '2px', display: 'inline-flex' }}
                     >
-                      {copiedRef ? <Check size={14} style={{ color: '#10b981' }} /> : <Copy size={14} />}
+                      {copiedRef ? <Check size={13} style={{ color: '#10b981' }} /> : <Copy size={13} />}
                     </button>
                   </div>
                 ) : (
@@ -999,16 +999,16 @@ const TransactionsTable = ({
                 )}
               </div>
 
-              <div style={{ paddingBottom: '0.5rem', borderBottom: '1px solid var(--card-border)' }}>
-                <div style={{ color: 'var(--text-muted)', fontWeight: 600, marginBottom: '0.2rem' }}>Bank Particulars & Raw Payee</div>
-                <div style={{ color: 'var(--text-secondary)', fontSize: '0.76rem', fontFamily: 'monospace', overflowWrap: 'anywhere', background: 'var(--empty-state-bg)', padding: '0.45rem 0.6rem', borderRadius: '8px' }}>
+              <div style={{ paddingBottom: '0.38rem', borderBottom: '1px solid var(--card-border)' }}>
+                <div style={{ color: 'var(--text-muted)', fontWeight: 600, marginBottom: '0.15rem' }}>Bank Particulars & Raw Payee</div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.71rem', fontFamily: 'monospace', overflowWrap: 'anywhere', background: 'var(--empty-state-bg)', padding: '0.35rem 0.5rem', borderRadius: '7px' }}>
                   {selectedTx.note || selectedTx.counterparty || '—'}
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
                 <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Wallet & Source</span>
-                <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>
+                <span style={{ color: 'var(--text-secondary)', fontWeight: 600, fontSize: '0.74rem' }}>
                   {selectedTx.wallet || 'UPI'}
                   {selectedTx.bank ? ` • ${selectedTx.bank}` : ''}
                   {selectedTx.accountNo ? ` (${selectedTx.accountNo})` : ''}
@@ -1017,11 +1017,11 @@ const TransactionsTable = ({
               </div>
             </div>
 
-            <div style={{ marginTop: '1.1rem', display: 'flex', justifyContent: 'flex-end' }}>
+            <div style={{ marginTop: '0.75rem', display: 'flex', justifyContent: 'flex-end' }}>
               <button
                 type="button"
                 className="btn"
-                style={{ background: 'var(--empty-state-bg)', color: 'var(--text-primary)', padding: '0.45rem 1.1rem' }}
+                style={{ background: 'var(--empty-state-bg)', color: 'var(--text-primary)', padding: '0.38rem 0.95rem', fontSize: '0.8rem' }}
                 onClick={() => setSelectedTx(null)}
               >
                 Close
