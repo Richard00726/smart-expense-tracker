@@ -53,7 +53,7 @@ const GENERIC_CATEGORIES = new Set([
 /**
  * Normalizes a counterparty or narration into a stable cache key
  */
-function normalizeMerchantKey(rawText) {
+function normalizeMerchantKey(rawText, txType = '') {
   if (!rawText) return '';
   let text = String(rawText).trim();
 
@@ -74,13 +74,59 @@ function normalizeMerchantKey(rawText) {
     }
   }
 
-  return text
+  const base = text
     .toUpperCase()
     .replace(/\b\d{6,}\b/g, '')
     .replace(/[^A-Z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 60);
+    .slice(0, 50);
+
+  if (!base) return '';
+  const suffix = txType ? `_${String(txType).toUpperCase()}` : '';
+  return `${base}${suffix}`.slice(0, 60);
+}
+
+/**
+ * Free OpenStreetMap Nominatim lookup across Tamil Nadu / India for business/shop names
+ */
+async function lookupPlaceOnline(payeeName) {
+  if (!payeeName || payeeName.length < 4) return null;
+  // Skip obvious non-local-shop items
+  if (/^(self transfer|atm cash|indian railways|airtel|jio|vi |credit card|loan coll)/i.test(payeeName)) {
+    return null;
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2500);
+  try {
+    const q = encodeURIComponent(`${payeeName}, Tamil Nadu, India`);
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?q=${q}&format=json&limit=2&addressdetails=1`,
+      {
+        headers: { 'User-Agent': 'SmartExpenseTracker/1.0' },
+        signal: controller.signal
+      }
+    );
+    if (!res.ok) return null;
+    const rows = await res.json();
+    if (!Array.isArray(rows) || rows.length === 0) return null;
+    const top = rows[0];
+    const addr = top.address || {};
+    const city = addr.city || addr.town || addr.village || addr.state_district || '';
+    const kind = top.type || top.class || '';
+    const display = (top.display_name || '').split(',').slice(0, 3).join(',').trim();
+    return {
+      foundName: top.name || payeeName,
+      categoryHint: kind,
+      city,
+      summary: `${display}${kind ? ` (${kind})` : ''}`
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**
@@ -88,20 +134,23 @@ function normalizeMerchantKey(rawText) {
  */
 async function callGeminiBatch(apiKey, items, regionHint, useGrounding = true) {
   const prompt = [
-    `You are a financial transaction classifier for an Indian bank & UPI expense tracker.`,
-    `Region context: ${regionHint || 'Tamil Nadu, India'}.`,
-    `For each transaction below, identify what business, shop, service, or individual the payee is.`,
-    `Provide a JSON object for every item:`,
+    `You are a financial transaction analyst for an Indian bank & UPI expense tracker.`,
+    `For each transaction, write a genuinely helpful, human-readable reason & context for why the user paid or received this money.`,
+    `Return a JSON array with one object per input item:`,
     `- index: exact input index`,
     `- cleanName: proper readable shop/person/service name`,
     `- category: MUST be strictly one of: ${VALID_CATEGORIES.join(', ')}`,
-    `- description: concise 1-line description (max 75 chars) explaining what the shop/service/payment is and its city/location if known (e.g., "Rice retailer & grain store (Thanjavur)", "Indian Railways ticket payment", "ATM cash withdrawal")`,
-    `- isIndividual: true if the payee is clearly a personal name (not a shop/company), else false`,
-    `Rules:`,
-    `- If the item already has a specific non-generic currentCategory (like Travel, ATM, Bank Transfer, Bills & Recharge, Loan & EMI, Credit Card Bill), keep that category and still generate cleanName and description.`,
-    `- Use "Personal Payments" for individual person-to-person transfers (both credit and debit).`,
-    `- Use "General UPI" only if the payee is a generic/unknown merchant code (like "SHOP 2") and cannot be identified.`,
-    `- Never invent account numbers. Respond ONLY with a valid JSON array matching the input indices.`,
+    `- description: concise, meaningful 1-line explanation (max 80 chars) of WHAT this transaction is and WHY it happened.`,
+    `- isIndividual: true if the payee is a personal name (not a shop/company), else false`,
+    `Strict Rules for "description":`,
+    `1. NEVER repeat the payee title (e.g. do NOT write "ATM cash withdrawal transaction" for "ATM Cash Withdrawal" — write "Cash withdrawn at ATM for offline/cash spending").`,
+    `2. ALWAYS match "type" (credit vs debit):`,
+    `   - For CREDIT (incoming): explain money received (e.g. "Funds received from your own linked account", "Refund/cashback credited", "Money received from <name>"). NEVER say "transfer to" on a credit!`,
+    `   - For DEBIT (outgoing): explain payment/purchase purpose using amount & clues (e.g. ₹24.25 Indian Railways -> "UTS / suburban local train QR ticket commute"; ₹548 Airtel -> "Prepaid mobile plan recharge"; ₹899 Jio -> "Jio prepaid recharge & data plan").`,
+    `3. If "placeLookup" is provided with a real city/place, include what the shop does + that real city. NEVER guess or invent a city like "(Thanjavur)" if "placeLookup" is null!`,
+    `4. If "currentCategory" is already specific (Travel, ATM, Bank Transfer, Bills & Recharge, Loan & EMI, Credit Card Bill), keep that category and still generate a great cleanName & description.`,
+    `5. Use "Personal Payments" for individual person-to-person transfers (credit or debit). Use "General UPI" only if an unknown merchant code cannot be identified.`,
+    `Respond ONLY with a valid JSON array.`,
     ``,
     `Input:`,
     JSON.stringify(items)
@@ -166,11 +215,11 @@ async function enrichTransactionsWithAI(transactions, options = {}) {
 
   const { userId, regionHint = 'Thanjavur, Tamil Nadu, India' } = options;
 
-  // 1. Compute merchant keys
+  // 1. Compute merchant keys (type-aware so credit & debit get distinct descriptions)
   const keyed = transactions.map((tx, idx) => ({
     idx,
     tx,
-    key: normalizeMerchantKey(tx.counterparty || tx.narration || tx.note)
+    key: normalizeMerchantKey(tx.counterparty || tx.narration || tx.note, tx.type || 'debit')
   }));
 
   const uniqueKeys = [...new Set(keyed.map(k => k.key).filter(Boolean))];
@@ -241,6 +290,17 @@ async function enrichTransactionsWithAI(transactions, options = {}) {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (apiKey && toClassifyMap.size > 0) {
     const batchItems = Array.from(toClassifyMap.values()).slice(0, 15);
+
+    // Enrich unknown business names with free OpenStreetMap Nominatim place lookup in parallel
+    await Promise.all(
+      batchItems.map(async (item) => {
+        const place = await lookupPlaceOnline(item.payee);
+        if (place) {
+          item.placeLookup = place.summary;
+        }
+      })
+    );
+
     let aiResults = [];
     let usedSource = 'ai_search';
 
