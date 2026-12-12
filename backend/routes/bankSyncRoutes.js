@@ -588,7 +588,7 @@ router.get('/ai-status', async (req, res) => {
     ]);
     res.json({
       geminiConfigured: Boolean((process.env.GEMINI_API_KEY || '').trim()),
-      model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+      model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
       cacheCount,
       enrichedCount,
       testEnriched,

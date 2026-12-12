@@ -6,8 +6,9 @@
 
 const prisma = require('../prismaClient');
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const getGeminiEndpoint = (model = GEMINI_MODEL) =>
+  `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
 let lastAiDiagnostic = { status: 'idle', message: null, timestamp: null };
 
@@ -122,7 +123,7 @@ async function callGeminiBatch(apiKey, items, regionHint, useGrounding = true) {
   const timeout = setTimeout(() => controller.abort(), 25000);
 
   try {
-    const res = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
+    const res = await fetch(`${getGeminiEndpoint()}?key=${encodeURIComponent(apiKey)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
