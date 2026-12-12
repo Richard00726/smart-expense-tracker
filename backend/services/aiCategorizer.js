@@ -88,12 +88,14 @@ async function callGeminiBatch(apiKey, items, regionHint, useGrounding = true) {
     `You are a financial transaction classifier for an Indian bank & UPI expense tracker.`,
     `Region context: ${regionHint || 'Tamil Nadu, India'}.`,
     `For each transaction below, identify what business, shop, service, or individual the payee is.`,
-    `If it is a shop/business (even if the bank truncated the name, like "GANDHI RICE SHO" -> "Gandhi Rice Shop"), provide:`,
-    `- cleanName: proper readable shop/person name`,
+    `Provide a JSON object for every item:`,
+    `- index: exact input index`,
+    `- cleanName: proper readable shop/person/service name`,
     `- category: MUST be strictly one of: ${VALID_CATEGORIES.join(', ')}`,
-    `- description: concise 1-line description (max 70 chars) explaining what the shop/service/payment is`,
+    `- description: concise 1-line description (max 75 chars) explaining what the shop/service/payment is and its city/location if known (e.g., "Rice retailer & grain store (Thanjavur)", "Indian Railways ticket payment", "ATM cash withdrawal")`,
     `- isIndividual: true if the payee is clearly a personal name (not a shop/company), else false`,
     `Rules:`,
+    `- If the item already has a specific non-generic currentCategory (like Travel, ATM, Bank Transfer, Bills & Recharge, Loan & EMI, Credit Card Bill), keep that category and still generate cleanName and description.`,
     `- Use "Personal Payments" for individual person-to-person transfers (both credit and debit).`,
     `- Use "General UPI" only if the payee is a generic/unknown merchant code (like "SHOP 2") and cannot be identified.`,
     `- Never invent account numbers. Respond ONLY with a valid JSON array matching the input indices.`,
@@ -219,12 +221,13 @@ async function enrichTransactionsWithAI(transactions, options = {}) {
       continue;
     }
 
-    // Queue uncached transactions that need AI classification or description
-    if (key && GENERIC_CATEGORIES.has(tx.category) && !toClassifyMap.has(key)) {
+    // Queue ALL uncached transactions so both category (if generic) and aiDescription are generated & cached
+    if (key && !toClassifyMap.has(key)) {
       toClassifyMap.set(key, {
         index: idx,
         merchantKey: key,
         payee: tx.counterparty || tx.narration || tx.note || key,
+        currentCategory: tx.category || null,
         type: tx.type || 'debit',
         amount: Number(tx.amount || 0)
       });
@@ -303,10 +306,12 @@ async function enrichTransactionsWithAI(transactions, options = {}) {
     for (const { tx, key } of keyed) {
       if (!key || !cacheMap.has(key)) continue;
       const hit = cacheMap.get(key);
+      if (hit.description) {
+        tx.aiDescription = hit.description;
+      }
       if (GENERIC_CATEGORIES.has(tx.category)) {
         if (hit.category) tx.category = hit.category;
         if (hit.cleanName) tx.counterparty = hit.cleanName;
-        if (hit.description) tx.aiDescription = hit.description;
       }
     }
   }
@@ -346,9 +351,60 @@ async function recordUserCategoryOverride(userId, rawPayee, category, descriptio
   }
 }
 
+/**
+ * Backfills aiDescription (and generic categories) for recent existing transactions missing descriptions
+ */
+async function enrichExistingMissingDescriptions(userId, limit = 25) {
+  if (!userId || !(process.env.GEMINI_API_KEY || '').trim()) return 0;
+
+  const missing = await prisma.transaction.findMany({
+    where: {
+      userId,
+      wallet: 'UPI',
+      aiDescription: null
+    },
+    orderBy: { date: 'desc' },
+    take: limit
+  });
+
+  if (!missing || missing.length === 0) return 0;
+
+  const workItems = missing.map(t => ({
+    id: t.id,
+    counterparty: t.counterparty,
+    narration: t.note,
+    note: t.note,
+    category: t.category,
+    type: t.type,
+    amount: t.amount,
+    aiDescription: null
+  }));
+
+  await enrichTransactionsWithAI(workItems, { userId });
+
+  let updatedCount = 0;
+  for (let i = 0; i < missing.length; i++) {
+    const orig = missing[i];
+    const enriched = workItems[i];
+    if (enriched.aiDescription || (enriched.category && enriched.category !== orig.category) || (enriched.counterparty && enriched.counterparty !== orig.counterparty)) {
+      await prisma.transaction.update({
+        where: { id: orig.id },
+        data: {
+          ...(enriched.aiDescription ? { aiDescription: enriched.aiDescription } : {}),
+          ...(enriched.category && enriched.category !== orig.category ? { category: enriched.category } : {}),
+          ...(enriched.counterparty && enriched.counterparty !== orig.counterparty ? { counterparty: enriched.counterparty } : {})
+        }
+      });
+      updatedCount++;
+    }
+  }
+  return updatedCount;
+}
+
 module.exports = {
   VALID_CATEGORIES,
   normalizeMerchantKey,
   enrichTransactionsWithAI,
+  enrichExistingMissingDescriptions,
   recordUserCategoryOverride
 };

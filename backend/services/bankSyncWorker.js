@@ -9,7 +9,7 @@ const {
   resetFullInboxSync
 } = require('./processedStatementsTracker');
 const { updateDailySummary, getBankOverview } = require('./bankOverviewStore');
-const { enrichTransactionsWithAI } = require('./aiCategorizer');
+const { enrichTransactionsWithAI, enrichExistingMissingDescriptions } = require('./aiCategorizer');
 
 // Concurrency lock to prevent multiple rapid requests from running concurrently for the same user
 const activeUserSyncs = new Set();
@@ -164,6 +164,17 @@ async function syncUserBankStatements(user, options = {}) {
     });
 
     if (unreadAttachments.length === 0) {
+      let enrichedExisting = 0;
+      try {
+        enrichedExisting = await enrichExistingMissingDescriptions(user.id, 25);
+        if (enrichedExisting > 0) {
+          const { invalidateSummaryCache } = require('../routes/transactionRoutes');
+          if (typeof invalidateSummaryCache === 'function') invalidateSummaryCache(user.id);
+        }
+      } catch (e) {
+        console.warn('[Auto-Sync] Backfill enrichment warning:', e.message);
+      }
+
       if (isFullSync) {
         markFullInboxSyncCompleted(user.id);
         console.log(`[Auto-Sync] User ${user.email}: Full historical inbox sweep complete! All historical statements already processed.`);
