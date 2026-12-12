@@ -7,6 +7,7 @@
 const prisma = require('../prismaClient');
 
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const GEMINI_MODEL_FALLBACKS = [...new Set([GEMINI_MODEL, 'gemini-3.5-flash', 'gemini-2.5-flash-lite'])];
 const getGeminiEndpoint = (model = GEMINI_MODEL) =>
   `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
@@ -143,10 +144,10 @@ async function callGeminiBatch(apiKey, items, regionHint, useGrounding = true) {
     `- description: concise, meaningful 1-line explanation (max 80 chars) of WHAT this transaction is and WHY it happened.`,
     `- isIndividual: true if the payee is a personal name (not a shop/company), else false`,
     `Strict Rules for "description":`,
-    `1. NEVER repeat the payee title (e.g. do NOT write "ATM cash withdrawal transaction" for "ATM Cash Withdrawal" — write "Cash withdrawn at ATM for offline/cash spending").`,
-    `2. ALWAYS match "type" (credit vs debit):`,
-    `   - For CREDIT (incoming): explain money received (e.g. "Funds received from your own linked account", "Refund/cashback credited", "Money received from <name>"). NEVER say "transfer to" on a credit!`,
-    `   - For DEBIT (outgoing): explain payment/purchase purpose using amount & clues (e.g. ₹24.25 Indian Railways -> "UTS / suburban local train QR ticket commute"; ₹548 Airtel -> "Prepaid mobile plan recharge"; ₹899 Jio -> "Jio prepaid recharge & data plan").`,
+    `1. NEVER repeat the payee title word-for-word, and NEVER give identical generic text to two different transactions (e.g. if there are two ₹10,000 ATM withdrawals on the same day, distinguish them naturally like "First ₹10,000 ATM cash withdrawal (Ref ending 5637)" and "Second ₹10,000 ATM cash withdrawal (Ref ending 5080)").`,
+    `2. Make every description sound natural, specific, and tailored to the exact amount, date, and direction (credit vs debit):`,
+    `   - For CREDIT (incoming): e.g. ₹20,000 Self Transfer -> "₹20,000 deposit received from your linked account"; ₹400 Self Transfer -> "₹400 quick transfer received from your own account". NEVER say "transfer to" on a credit!`,
+    `   - For DEBIT (outgoing): e.g. ₹24.25 Indian Railways -> "₹24.25 UTS / local train QR ticket commute"; ₹548 Airtel -> "₹548 Airtel prepaid mobile plan recharge"; ₹542 Sri Ganapathy Travels -> "₹542 bus or cab travel fare".`,
     `3. If "placeLookup" is provided with a real city/place, include what the shop does + that real city. NEVER guess or invent a city like "(Thanjavur)" if "placeLookup" is null!`,
     `4. If "currentCategory" is already specific (Travel, ATM, Bank Transfer, Bills & Recharge, Loan & EMI, Credit Card Bill), keep that category and still generate a great cleanName & description.`,
     `5. Use "Personal Payments" for individual person-to-person transfers (credit or debit). Use "General UPI" only if an unknown merchant code cannot be identified.`,
@@ -168,41 +169,47 @@ async function callGeminiBatch(apiKey, items, regionHint, useGrounding = true) {
     body.tools = [{ google_search: {} }];
   }
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 25000);
+  for (const modelName of GEMINI_MODEL_FALLBACKS) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
 
-  try {
-    const res = await fetch(`${getGeminiEndpoint()}?key=${encodeURIComponent(apiKey)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: controller.signal
-    });
+    try {
+      const res = await fetch(`${getGeminiEndpoint(modelName)}?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: controller.signal
+      });
 
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      const err = new Error(`Gemini API ${res.status}: ${errText.slice(0, 200)}`);
-      err.status = res.status;
-      throw err;
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        const err = new Error(`Gemini API ${res.status}: ${errText.slice(0, 200)}`);
+        err.status = res.status;
+        if (res.status === 404) {
+          console.warn(`[AI Categorizer] Model ${modelName} returned 404, trying next fallback...`);
+          continue;
+        }
+        throw err;
+      }
+
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts
+        ?.map(p => p.text || '')
+        .join('')
+        .trim();
+
+      if (!rawText) return [];
+
+      const jsonMatch = rawText.match(/\[[\s\S]*\]/);
+      if (!jsonMatch) return [];
+
+      const parsed = JSON.parse(jsonMatch[0]);
+      return Array.isArray(parsed) ? parsed : [];
+    } finally {
+      clearTimeout(timeout);
     }
-
-    const data = await res.json();
-    const rawText = data?.candidates?.[0]?.content?.parts
-      ?.map(p => p.text || '')
-      .join('')
-      .trim();
-
-    if (!rawText) return [];
-
-    // Strip markdown code fences if present
-    const jsonMatch = rawText.match(/\[[\s\S]*\]/);
-    if (!jsonMatch) return [];
-
-    const parsed = JSON.parse(jsonMatch[0]);
-    return Array.isArray(parsed) ? parsed : [];
-  } finally {
-    clearTimeout(timeout);
   }
+  throw new Error('All Gemini fallback models returned 404');
 }
 
 /**
@@ -251,8 +258,8 @@ async function enrichTransactionsWithAI(transactions, options = {}) {
     }
   }
 
-  // 3. Apply cache hits & collect uncached generic items for one AI batch
-  const toClassifyMap = new Map(); // merchantKey -> sample payload
+  // 3. Apply cache hits for category/cleanName, and queue items needing a unique per-transaction description
+  const toClassifyItems = [];
 
   for (const { idx, tx, key } of keyed) {
     if (key && cacheMap.has(key)) {
@@ -264,37 +271,41 @@ async function enrichTransactionsWithAI(transactions, options = {}) {
         if (hit.cleanName) {
           tx.counterparty = hit.cleanName;
         }
-        if (hit.description) {
-          tx.aiDescription = hit.description;
-        }
-      } else if (hit.description && !tx.aiDescription) {
+      }
+      // If Gemini key isn't configured, fall back to cached description
+      if (!(process.env.GEMINI_API_KEY || '').trim() && hit.description && !tx.aiDescription) {
         tx.aiDescription = hit.description;
       }
-      continue;
     }
 
-    // Queue ALL uncached transactions so both category (if generic) and aiDescription are generated & cached
-    if (key && !toClassifyMap.has(key)) {
-      toClassifyMap.set(key, {
+    // Queue each transaction missing aiDescription so every row gets a natural, unique description
+    if (key && !tx.aiDescription) {
+      toClassifyItems.push({
         index: idx,
         merchantKey: key,
         payee: tx.counterparty || tx.narration || tx.note || key,
         currentCategory: tx.category || null,
         type: tx.type || 'debit',
-        amount: Number(tx.amount || 0)
+        amount: Number(tx.amount || 0),
+        refNo: tx.refNo || null,
+        date: tx.txnDate || tx.date ? new Date(tx.txnDate || tx.date).toISOString().slice(0, 10) : null
       });
     }
   }
 
-  // 4. Call Gemini batch if GEMINI_API_KEY is configured and there are unknown payees
+  // 4. Call Gemini batch if GEMINI_API_KEY is configured and there are items needing classification/descriptions
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-  if (apiKey && toClassifyMap.size > 0) {
-    const batchItems = Array.from(toClassifyMap.values()).slice(0, 15);
+  if (apiKey && toClassifyItems.length > 0) {
+    const batchItems = toClassifyItems.slice(0, 15);
 
-    // Enrich unknown business names with free OpenStreetMap Nominatim place lookup in parallel
+    // Enrich unique unknown business names with free OpenStreetMap Nominatim place lookup in parallel
+    const placeCache = new Map();
     await Promise.all(
       batchItems.map(async (item) => {
-        const place = await lookupPlaceOnline(item.payee);
+        if (!placeCache.has(item.payee)) {
+          placeCache.set(item.payee, lookupPlaceOnline(item.payee));
+        }
+        const place = await placeCache.get(item.payee);
         if (place) {
           item.placeLookup = place.summary;
         }
@@ -321,7 +332,7 @@ async function enrichTransactionsWithAI(transactions, options = {}) {
       }
     }
 
-    // Map AI results by index (coerce to Number) & fallback by merchantKey if Gemini re-indexed
+    // Map AI results by index (coerce to Number) & apply per-transaction descriptions directly
     const resultByIdx = new Map();
     for (let i = 0; i < aiResults.length; i++) {
       const r = aiResults[i];
@@ -342,44 +353,43 @@ async function enrichTransactionsWithAI(transactions, options = {}) {
       const cleanName = typeof r.cleanName === 'string' && r.cleanName.trim() ? r.cleanName.trim().slice(0, 60) : null;
       const description = typeof r.description === 'string' && r.description.trim() ? r.description.trim().slice(0, 120) : null;
 
-      cacheMap.set(item.merchantKey, {
-        merchantKey: item.merchantKey,
-        cleanName,
-        category: chosenCategory,
-        description,
-        source: usedSource,
-        userVerified: false
-      });
+      // Apply unique description & refined category/cleanName directly to this specific transaction
+      const targetTx = transactions[item.index];
+      if (targetTx) {
+        if (description) targetTx.aiDescription = description;
+        if (GENERIC_CATEGORIES.has(targetTx.category)) {
+          targetTx.category = chosenCategory;
+          if (cleanName) targetTx.counterparty = cleanName;
+        }
+      }
 
-      try {
-        await prisma.merchantCache.upsert({
-          where: { merchantKey_userId: { merchantKey: item.merchantKey, userId: 'GLOBAL' } },
-          update: { cleanName, category: chosenCategory, description, source: usedSource },
-          create: {
-            merchantKey: item.merchantKey,
-            userId: 'GLOBAL',
-            cleanName,
-            category: chosenCategory,
-            description,
-            source: usedSource,
-            userVerified: false
-          }
+      if (!cacheMap.has(item.merchantKey)) {
+        cacheMap.set(item.merchantKey, {
+          merchantKey: item.merchantKey,
+          cleanName,
+          category: chosenCategory,
+          description,
+          source: usedSource,
+          userVerified: false
         });
-      } catch (saveErr) {
-        console.warn('[AI Categorizer] Could not save cache entry:', saveErr.message);
-      }
-    }
 
-    // Apply newly cached AI results to all matching transactions in this batch
-    for (const { tx, key } of keyed) {
-      if (!key || !cacheMap.has(key)) continue;
-      const hit = cacheMap.get(key);
-      if (hit.description) {
-        tx.aiDescription = hit.description;
-      }
-      if (GENERIC_CATEGORIES.has(tx.category)) {
-        if (hit.category) tx.category = hit.category;
-        if (hit.cleanName) tx.counterparty = hit.cleanName;
+        try {
+          await prisma.merchantCache.upsert({
+            where: { merchantKey_userId: { merchantKey: item.merchantKey, userId: 'GLOBAL' } },
+            update: { cleanName, category: chosenCategory, description, source: usedSource },
+            create: {
+              merchantKey: item.merchantKey,
+              userId: 'GLOBAL',
+              cleanName,
+              category: chosenCategory,
+              description,
+              source: usedSource,
+              userVerified: false
+            }
+          });
+        } catch (saveErr) {
+          console.warn('[AI Categorizer] Could not save cache entry:', saveErr.message);
+        }
       }
     }
   }
@@ -445,6 +455,8 @@ async function enrichExistingMissingDescriptions(userId, limit = 25) {
     category: t.category,
     type: t.type,
     amount: t.amount,
+    refNo: t.refNo,
+    date: t.date,
     aiDescription: null
   }));
 
