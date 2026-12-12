@@ -497,6 +497,11 @@ const TransactionsTable = ({
                     <span className="payee-title" style={{ fontSize: '0.84rem', display: 'block', lineHeight: 1.35 }}>
                       {cleanPayee}
                     </span>
+                    {getRefNo(tx) && (
+                      <span className="payee-subtitle" style={{ fontSize: '0.71rem', display: 'block', marginTop: '2px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
+                        UTR: {getRefNo(tx)}
+                      </span>
+                    )}
                   </td>
                   <td style={{ padding: '0.7rem 0.65rem', overflowWrap: 'anywhere' }}>
                     {tx.aiDescription ? (
