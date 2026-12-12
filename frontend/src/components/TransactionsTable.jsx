@@ -1016,17 +1016,6 @@ const TransactionsTable = ({
                 </span>
               </div>
             </div>
-
-            <div style={{ marginTop: '0.75rem', display: 'flex', justifyContent: 'flex-end' }}>
-              <button
-                type="button"
-                className="btn"
-                style={{ background: 'var(--empty-state-bg)', color: 'var(--text-primary)', padding: '0.38rem 0.95rem', fontSize: '0.8rem' }}
-                onClick={() => setSelectedTx(null)}
-              >
-                Close
-              </button>
-            </div>
           </div>
         </div>,
         document.body
