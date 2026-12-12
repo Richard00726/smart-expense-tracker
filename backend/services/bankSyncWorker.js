@@ -137,33 +137,7 @@ async function syncUserBankStatements(user, options = {}) {
       throw fetchErr;
     }
 
-    if (!attachments || attachments.length === 0) {
-      if (isFullSync) {
-        markFullInboxSyncCompleted(user.id);
-        console.log(`[Auto-Sync] User ${user.email}: Full historical inbox sweep finished. No pending statements found.`);
-      }
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { lastBankSyncAt: new Date() }
-      });
-      return {
-        success: true,
-        message: isFullSync 
-          ? 'Checked Gmail: All historical statement emails up to date.' 
-          : 'Checked Gmail: No new statement emails found in the last 14 days.',
-        statementsProcessed: 0,
-        addedCount: 0,
-        skippedCount: 0
-      };
-    }
-
-    // Filter out attachments that were ALREADY processed (unless forceReprocess is true)
-    const unreadAttachments = attachments.filter(att => {
-      if (options.forceReprocess) return true;
-      return !isStatementAlreadyProcessed(user.id, att.messageId);
-    });
-
-    if (unreadAttachments.length === 0) {
+    const runMissingDescriptionBackfill = async () => {
       let enrichedExisting = 0;
       try {
         enrichedExisting = await enrichExistingMissingDescriptions(user.id, 25);
@@ -174,6 +148,41 @@ async function syncUserBankStatements(user, options = {}) {
       } catch (e) {
         console.warn('[Auto-Sync] Backfill enrichment warning:', e.message);
       }
+      return enrichedExisting;
+    };
+
+    if (!attachments || attachments.length === 0) {
+      const enrichedExisting = await runMissingDescriptionBackfill();
+      if (isFullSync) {
+        markFullInboxSyncCompleted(user.id);
+        console.log(`[Auto-Sync] User ${user.email}: Full historical inbox sweep finished. No pending statements found.`);
+      }
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { lastBankSyncAt: new Date() }
+      });
+      return {
+        success: true,
+        message: enrichedExisting > 0
+          ? `Enriched ${enrichedExisting} transaction(s) with AI categories & descriptions.`
+          : (isFullSync
+            ? 'Checked Gmail: All historical statement emails up to date.'
+            : 'Checked Gmail: No new statement emails found in the last 14 days.'),
+        statementsProcessed: 0,
+        addedCount: 0,
+        skippedCount: 0,
+        enrichedCount: enrichedExisting
+      };
+    }
+
+    // Filter out attachments that were ALREADY processed (unless forceReprocess is true)
+    const unreadAttachments = attachments.filter(att => {
+      if (options.forceReprocess) return true;
+      return !isStatementAlreadyProcessed(user.id, att.messageId);
+    });
+
+    if (unreadAttachments.length === 0) {
+      const enrichedExisting = await runMissingDescriptionBackfill();
 
       if (isFullSync) {
         markFullInboxSyncCompleted(user.id);
