@@ -573,6 +573,15 @@ router.delete('/configuration', async (req, res) => {
  */
 router.get('/ai-status', async (req, res) => {
   try {
+    const { getLastAiDiagnostic, enrichExistingMissingDescriptions } = require('../services/aiCategorizer');
+    let testEnriched = null;
+    if (req.query.run === '1') {
+      testEnriched = await enrichExistingMissingDescriptions(req.user.id, 15);
+      if (testEnriched > 0) {
+        const { invalidateSummaryCache } = require('./transactionRoutes');
+        if (typeof invalidateSummaryCache === 'function') invalidateSummaryCache(req.user.id);
+      }
+    }
     const [cacheCount, enrichedCount] = await Promise.all([
       prisma.merchantCache.count(),
       prisma.transaction.count({ where: { userId: req.user.id, aiDescription: { not: null } } })
@@ -581,10 +590,12 @@ router.get('/ai-status', async (req, res) => {
       geminiConfigured: Boolean((process.env.GEMINI_API_KEY || '').trim()),
       model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
       cacheCount,
-      enrichedCount
+      enrichedCount,
+      testEnriched,
+      lastAiDiagnostic: getLastAiDiagnostic()
     });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to check AI status' });
+    res.status(500).json({ message: 'Failed to check AI status', error: err.message });
   }
 });
 

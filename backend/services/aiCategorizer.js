@@ -9,6 +9,8 @@ const prisma = require('../prismaClient');
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
+let lastAiDiagnostic = { status: 'idle', message: null, timestamp: null };
+
 const VALID_CATEGORIES = [
   'Food & Groceries',
   'Shopping and orders',
@@ -243,28 +245,33 @@ async function enrichTransactionsWithAI(transactions, options = {}) {
 
     try {
       aiResults = await callGeminiBatch(apiKey, batchItems, regionHint, true);
+      lastAiDiagnostic = { status: 'ok', source: 'ai_search', count: aiResults.length, timestamp: new Date().toISOString() };
     } catch (groundErr) {
       // Fallback to plain Gemini Flash without Google Search grounding if restricted/429
       console.warn('[AI Categorizer] Search grounding fallback to standard Gemini:', groundErr.message);
       usedSource = 'ai';
       try {
         aiResults = await callGeminiBatch(apiKey, batchItems, regionHint, false);
+        lastAiDiagnostic = { status: 'ok', source: 'ai_fallback', groundingError: groundErr.message, count: aiResults.length, timestamp: new Date().toISOString() };
       } catch (plainErr) {
         console.warn('[AI Categorizer] Gemini unavailable, using rule-based fallback:', plainErr.message);
+        lastAiDiagnostic = { status: 'error', groundingError: groundErr.message, message: plainErr.message, timestamp: new Date().toISOString() };
         aiResults = [];
       }
     }
 
-    // Map AI results by index & persist in GLOBAL MerchantCache
+    // Map AI results by index (coerce to Number) & fallback by merchantKey if Gemini re-indexed
     const resultByIdx = new Map();
-    for (const r of aiResults) {
-      if (r && r.index !== undefined) {
-        resultByIdx.set(r.index, r);
+    for (let i = 0; i < aiResults.length; i++) {
+      const r = aiResults[i];
+      if (r && r.index !== undefined && r.index !== null) {
+        resultByIdx.set(Number(r.index), r);
       }
     }
 
-    for (const item of batchItems) {
-      const r = resultByIdx.get(item.index);
+    for (let i = 0; i < batchItems.length; i++) {
+      const item = batchItems[i];
+      const r = resultByIdx.get(Number(item.index)) || aiResults[i];
       if (!r) continue;
 
       let chosenCategory = VALID_CATEGORIES.includes(r.category) ? r.category : null;
@@ -406,5 +413,6 @@ module.exports = {
   normalizeMerchantKey,
   enrichTransactionsWithAI,
   enrichExistingMissingDescriptions,
-  recordUserCategoryOverride
+  recordUserCategoryOverride,
+  getLastAiDiagnostic: () => lastAiDiagnostic
 };
