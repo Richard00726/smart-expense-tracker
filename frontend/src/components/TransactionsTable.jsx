@@ -887,14 +887,14 @@ const TransactionsTable = ({
           <div
             className="modal-content glass animate-fade-in"
             style={{
-              maxWidth: '430px',
+              maxWidth: '470px',
               width: 'calc(100% - 1.5rem)',
-              padding: '0.9rem 1.05rem',
+              padding: '1.1rem 1.25rem',
               maxHeight: '94dvh',
               overflowY: 'auto'
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.65rem', marginBottom: '0.65rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.8rem' }}>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: '0.66rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: '0.15rem' }}>
                   Transaction Details
@@ -928,11 +928,11 @@ const TransactionsTable = ({
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              padding: '0.55rem 0.8rem',
-              borderRadius: '10px',
+              padding: '0.68rem 0.9rem',
+              borderRadius: '11px',
               background: selectedTx.type === 'credit' ? 'rgba(16, 185, 129, 0.08)' : 'rgba(239, 68, 68, 0.08)',
               border: `1px solid ${selectedTx.type === 'credit' ? 'rgba(16, 185, 129, 0.25)' : 'rgba(239, 68, 68, 0.25)'}`,
-              marginBottom: '0.65rem'
+              marginBottom: '0.8rem'
             }}>
               <div>
                 <span className={`type-pill ${selectedTx.type === 'credit' ? 'type-credit' : 'type-debit'}`} style={{ fontSize: '0.65rem', padding: '0.15rem 0.45rem' }}>
@@ -952,8 +952,8 @@ const TransactionsTable = ({
               </div>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', fontSize: '0.76rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', paddingBottom: '0.38rem', borderBottom: '1px solid var(--card-border)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem', fontSize: '0.79rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', paddingBottom: '0.45rem', borderBottom: '1px solid var(--card-border)' }}>
                 <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Category</span>
                 <span className="badge-category" style={{ ...getCategoryStyle(selectedTx.category), fontSize: '0.7rem', padding: '0.18rem 0.5rem' }}>
                   {selectedTx.category || 'General'}
@@ -961,13 +961,13 @@ const TransactionsTable = ({
               </div>
 
               {selectedTx.aiDescription && (
-                <div style={{ paddingBottom: '0.38rem', borderBottom: '1px solid var(--card-border)' }}>
-                  <div style={{ color: 'var(--text-muted)', fontWeight: 600, marginBottom: '0.12rem' }}>Description</div>
-                  <div style={{ color: 'var(--text-primary)', lineHeight: 1.32 }}>{selectedTx.aiDescription}</div>
+                <div style={{ paddingBottom: '0.45rem', borderBottom: '1px solid var(--card-border)' }}>
+                  <div style={{ color: 'var(--text-muted)', fontWeight: 600, marginBottom: '0.15rem' }}>Description</div>
+                  <div style={{ color: 'var(--text-primary)', lineHeight: 1.35 }}>{selectedTx.aiDescription}</div>
                 </div>
               )}
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', paddingBottom: '0.38rem', borderBottom: '1px solid var(--card-border)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', paddingBottom: '0.45rem', borderBottom: '1px solid var(--card-border)' }}>
                 <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Balance After Txn</span>
                 <span style={{ fontWeight: 700, color: '#3b82f6' }}>
                   {selectedTx.balance !== null && selectedTx.balance !== undefined && !isNaN(selectedTx.balance)
@@ -976,7 +976,7 @@ const TransactionsTable = ({
                 </span>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', paddingBottom: '0.38rem', borderBottom: '1px solid var(--card-border)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', paddingBottom: '0.45rem', borderBottom: '1px solid var(--card-border)' }}>
                 <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Ref / UTR</span>
                 {getRefNo(selectedTx) ? (
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
@@ -999,7 +999,7 @@ const TransactionsTable = ({
                 )}
               </div>
 
-              <div style={{ paddingBottom: '0.38rem', borderBottom: '1px solid var(--card-border)' }}>
+              <div style={{ paddingBottom: '0.45rem', borderBottom: '1px solid var(--card-border)' }}>
                 <div style={{ color: 'var(--text-muted)', fontWeight: 600, marginBottom: '0.15rem' }}>Bank Particulars & Raw Payee</div>
                 <div style={{ color: 'var(--text-secondary)', fontSize: '0.71rem', fontFamily: 'monospace', overflowWrap: 'anywhere', background: 'var(--empty-state-bg)', padding: '0.35rem 0.5rem', borderRadius: '7px' }}>
                   {selectedTx.note || selectedTx.counterparty || '—'}
