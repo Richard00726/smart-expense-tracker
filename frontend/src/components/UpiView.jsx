@@ -757,8 +757,9 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
       const processed = res.data?.statementsProcessed || 0;
       const added = res.data?.addedCount || 0;
       const skipped = res.data?.skippedCount || 0;
+      const enriched = res.data?.enrichedCount || 0;
 
-      if (processed > 0 || added > 0) {
+      if (processed > 0 || added > 0 || enriched > 0) {
         const now = new Date();
         setLastSyncTime(now);
         localStorage.setItem('bank_last_sync_time', now.toISOString());
@@ -775,7 +776,9 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
           .catch(() => {});
         setAlertInfo({
           type: 'success',
-          message: `✅ Sync complete! Processed ${processed} statement(s), added ${added} new transactions (${skipped} duplicates skipped).`
+          message: enriched > 0 && added === 0
+            ? `✅ AI updated ${enriched} transaction(s) with descriptions & categories!`
+            : `✅ Sync complete! Processed ${processed} statement(s), added ${added} new transactions (${skipped} duplicates skipped).`
         });
       } else {
         const now = new Date();

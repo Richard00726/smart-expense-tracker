@@ -567,4 +567,25 @@ router.delete('/configuration', async (req, res) => {
   }
 });
 
+/**
+ * GET /api/bank-sync/ai-status
+ * Reports AI categorizer readiness & cache counts (no secrets exposed)
+ */
+router.get('/ai-status', async (req, res) => {
+  try {
+    const [cacheCount, enrichedCount] = await Promise.all([
+      prisma.merchantCache.count(),
+      prisma.transaction.count({ where: { userId: req.user.id, aiDescription: { not: null } } })
+    ]);
+    res.json({
+      geminiConfigured: Boolean((process.env.GEMINI_API_KEY || '').trim()),
+      model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+      cacheCount,
+      enrichedCount
+    });
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to check AI status' });
+  }
+});
+
 module.exports = router;

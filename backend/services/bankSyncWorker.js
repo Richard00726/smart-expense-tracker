@@ -186,10 +186,13 @@ async function syncUserBankStatements(user, options = {}) {
       console.log(`[Auto-Sync] User ${user.email}: All statements already processed. Ready for tomorrow's daily statement.`);
       return {
         success: true,
-        message: 'All bank statements are up to date! Waiting for the next daily statement from your bank.',
+        message: enrichedExisting > 0
+          ? `Enriched ${enrichedExisting} transaction(s) with AI categories & descriptions.`
+          : 'All bank statements are up to date! Waiting for the next daily statement from your bank.',
         statementsProcessed: 0,
         addedCount: 0,
-        skippedCount: 0
+        skippedCount: 0,
+        enrichedCount: enrichedExisting
       };
     }
 

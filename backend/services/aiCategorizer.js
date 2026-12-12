@@ -117,7 +117,7 @@ async function callGeminiBatch(apiKey, items, regionHint, useGrounding = true) {
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
+  const timeout = setTimeout(() => controller.abort(), 25000);
 
   try {
     const res = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
@@ -237,7 +237,7 @@ async function enrichTransactionsWithAI(transactions, options = {}) {
   // 4. Call Gemini batch if GEMINI_API_KEY is configured and there are unknown payees
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (apiKey && toClassifyMap.size > 0) {
-    const batchItems = Array.from(toClassifyMap.values()).slice(0, 25);
+    const batchItems = Array.from(toClassifyMap.values()).slice(0, 15);
     let aiResults = [];
     let usedSource = 'ai_search';
 
