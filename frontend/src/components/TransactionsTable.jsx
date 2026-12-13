@@ -1,8 +1,38 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { ListFilter, Trash2, FileX, Edit2, ChevronLeft, ChevronRight, X, Copy, Check } from 'lucide-react';
+import { ListFilter, Trash2, FileX, Edit2, ChevronLeft, ChevronRight, X, Copy, Check, ChevronDown } from 'lucide-react';
 import TransactionForm from './TransactionForm';
-import { getCurrency } from '../services/api';
+import { getCurrency, updateTransactionDetails } from '../services/api';
+
+const DETAIL_CATEGORY_OPTIONS = [
+  'Food & Groceries',
+  'Shopping and orders',
+  'Bills & Recharge',
+  'Travel',
+  'Healthcare',
+  'Rent & Housing',
+  'Fuel & Vehicle',
+  'Subscriptions & OTT',
+  'Education & Learning',
+  'Personal Care & Fitness',
+  'Gifts & Donations',
+  'Jewellery',
+  'Entertainment',
+  'Loan & EMI',
+  'Credit Card Bill',
+  'Investments & SIP',
+  'ATM',
+  'Bank Transfer',
+  'Personal Payments',
+  'General UPI',
+  'Salary',
+  'Refund & Cashback',
+  'Interest & Investments',
+  'Reimbursement',
+  'Rental / Business Income',
+  'Daily Expense',
+  'Other Income'
+];
 
 const cleanPayeeString = (str) => {
   if (!str) return '';
@@ -354,6 +384,42 @@ const TransactionsTable = ({
   const [editingTx, setEditingTx] = useState(null);
   const [selectedTx, setSelectedTx] = useState(null);
   const [copiedRef, setCopiedRef] = useState(false);
+  const [detailCategory, setDetailCategory] = useState('');
+  const [detailDescription, setDetailDescription] = useState('');
+  const [detailCatOpen, setDetailCatOpen] = useState(false);
+  const [savingDetails, setSavingDetails] = useState(false);
+  const [detailsSaved, setDetailsSaved] = useState(false);
+
+  const openTxDetails = (tx) => {
+    setCopiedRef(false);
+    setDetailCatOpen(false);
+    setDetailsSaved(false);
+    setDetailCategory(tx.category || 'General UPI');
+    setDetailDescription(tx.aiDescription || '');
+    setSelectedTx(tx);
+  };
+
+  const handleSaveTxDetails = async () => {
+    if (!selectedTx || savingDetails) return;
+    const id = selectedTx._id || selectedTx.id;
+    setSavingDetails(true);
+    try {
+      const res = await updateTransactionDetails(id, {
+        category: detailCategory,
+        aiDescription: detailDescription
+      });
+      const updated = res.data?.transaction || { ...selectedTx, category: detailCategory, aiDescription: detailDescription };
+      setSelectedTx(updated);
+      setDetailsSaved(true);
+      setDetailCatOpen(false);
+      if (onEditComplete) onEditComplete();
+      setTimeout(() => setDetailsSaved(false), 2000);
+    } catch (err) {
+      console.error('Failed to save transaction details:', err);
+    } finally {
+      setSavingDetails(false);
+    }
+  };
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(8);
@@ -475,7 +541,7 @@ const TransactionsTable = ({
                 <tr
                   key={tx._id || tx.id}
                   className="animate-fade-in"
-                  onClick={() => { setCopiedRef(false); setSelectedTx(tx); }}
+                  onClick={() => openTxDetails(tx)}
                   style={{ cursor: 'pointer' }}
                   title="Click to view full transaction details"
                 >
@@ -677,7 +743,7 @@ const TransactionsTable = ({
             <div
               key={tx._id || tx.id}
               className="mobile-tx-card animate-fade-in"
-              onClick={isBankSyncTable ? () => { setCopiedRef(false); setSelectedTx(tx); } : undefined}
+              onClick={isBankSyncTable ? () => openTxDetails(tx) : undefined}
               style={isBankSyncTable ? { cursor: 'pointer' } : undefined}
             >
               <div className="mobile-tx-card-top">
@@ -953,19 +1019,91 @@ const TransactionsTable = ({
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem', fontSize: '0.79rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', paddingBottom: '0.45rem', borderBottom: '1px solid var(--card-border)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', paddingBottom: '0.45rem', borderBottom: '1px solid var(--card-border)', position: 'relative' }}>
                 <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Category</span>
-                <span className="badge-category" style={{ ...getCategoryStyle(selectedTx.category), fontSize: '0.7rem', padding: '0.18rem 0.5rem' }}>
-                  {selectedTx.category || 'General'}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setDetailCatOpen(prev => !prev)}
+                  title="Click to change category"
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: 0,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.3rem'
+                  }}
+                >
+                  <span className="badge-category" style={{ ...getCategoryStyle(detailCategory), fontSize: '0.7rem', padding: '0.18rem 0.5rem' }}>
+                    {detailCategory || 'General'}
+                  </span>
+                  <ChevronDown size={13} style={{ color: 'var(--text-muted)', transform: detailCatOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s ease' }} />
+                </button>
+                {detailCatOpen && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: '100%',
+                      right: 0,
+                      width: '215px',
+                      maxHeight: '175px',
+                      overflowY: 'auto',
+                      background: 'var(--card-bg, #fff)',
+                      border: '1px solid var(--card-border, #e2e8f0)',
+                      borderRadius: '10px',
+                      boxShadow: '0 10px 26px rgba(0,0,0,0.16)',
+                      zIndex: 80,
+                      padding: '4px'
+                    }}
+                  >
+                    {DETAIL_CATEGORY_OPTIONS.map(cat => {
+                      const active = detailCategory === cat;
+                      return (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => { setDetailCategory(cat); setDetailCatOpen(false); }}
+                          style={{
+                            width: '100%',
+                            textAlign: 'left',
+                            padding: '0.38rem 0.6rem',
+                            fontSize: '0.76rem',
+                            fontWeight: active ? 700 : 500,
+                            border: 'none',
+                            borderRadius: '6px',
+                            background: active ? 'rgba(59, 130, 246, 0.12)' : 'transparent',
+                            color: active ? 'var(--accent-primary, #2563eb)' : 'var(--text-primary)',
+                            cursor: 'pointer',
+                            display: 'block'
+                          }}
+                        >
+                          {cat}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
-              {selectedTx.aiDescription && (
-                <div style={{ paddingBottom: '0.45rem', borderBottom: '1px solid var(--card-border)' }}>
-                  <div style={{ color: 'var(--text-muted)', fontWeight: 600, marginBottom: '0.15rem' }}>Description</div>
-                  <div style={{ color: 'var(--text-primary)', lineHeight: 1.35 }}>{selectedTx.aiDescription}</div>
-                </div>
-              )}
+              <div style={{ paddingBottom: '0.45rem', borderBottom: '1px solid var(--card-border)' }}>
+                <div style={{ color: 'var(--text-muted)', fontWeight: 600, marginBottom: '0.2rem' }}>Description / Note</div>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={detailDescription}
+                  onChange={(e) => setDetailDescription(e.target.value)}
+                  placeholder="Add a personal note or shop description..."
+                  maxLength={120}
+                  style={{
+                    fontSize: '0.76rem',
+                    padding: '0.36rem 0.55rem',
+                    borderRadius: '7px',
+                    width: '100%',
+                    boxSizing: 'border-box'
+                  }}
+                />
+              </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.65rem', paddingBottom: '0.45rem', borderBottom: '1px solid var(--card-border)' }}>
                 <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Balance After Txn</span>
@@ -1015,6 +1153,27 @@ const TransactionsTable = ({
                   {selectedTx.entryMode === 'auto' ? ' • Auto Sync' : ' • Manual'}
                 </span>
               </div>
+
+              {(detailCategory !== (selectedTx.category || 'General UPI') || detailDescription !== (selectedTx.aiDescription || '') || detailsSaved) && (
+                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '0.5rem', paddingTop: '0.25rem' }}>
+                  {detailsSaved && (
+                    <span style={{ fontSize: '0.74rem', color: '#10b981', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <Check size={13} /> Saved & remembered
+                    </span>
+                  )}
+                  {(detailCategory !== (selectedTx.category || 'General UPI') || detailDescription !== (selectedTx.aiDescription || '')) && (
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={savingDetails}
+                      onClick={handleSaveTxDetails}
+                      style={{ padding: '0.35rem 0.85rem', fontSize: '0.76rem', borderRadius: '8px' }}
+                    >
+                      {savingDetails ? 'Saving...' : 'Save Changes'}
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>,

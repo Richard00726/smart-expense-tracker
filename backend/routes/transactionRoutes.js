@@ -641,6 +641,55 @@ router.put("/transaction/:id", protect, async (req, res) => {
   }
 });
 
+// PATCH /api/transaction/:id/details - Update category and/or description without altering wallet balance
+router.patch("/transaction/:id/details", protect, async (req, res) => {
+  const { category, aiDescription } = req.body;
+
+  try {
+    const existing = await prisma.transaction.findFirst({
+      where: { id: req.params.id, userId: req.user.id }
+    });
+    if (!existing) {
+      return res.status(404).json({ error: "Transaction not found" });
+    }
+
+    const updateData = {};
+    if (category !== undefined && String(category).trim()) {
+      updateData.category = String(category).trim();
+    }
+    if (aiDescription !== undefined) {
+      const cleaned = String(aiDescription).trim();
+      updateData.aiDescription = cleaned || null;
+    }
+
+    const updated = await prisma.transaction.update({
+      where: { id: existing.id },
+      data: updateData
+    });
+    updated._id = updated.id;
+
+    if (updateData.category) {
+      const { recordUserCategoryOverride } = require('../services/aiCategorizer');
+      recordUserCategoryOverride(
+        req.user.id,
+        updated.counterparty || updated.note,
+        updateData.category,
+        updated.aiDescription || null
+      ).catch(() => {});
+    }
+
+    invalidateSummaryCache(req.user.id);
+
+    res.json({
+      message: "Transaction details updated",
+      transaction: updated
+    });
+  } catch (error) {
+    console.error("Error updating transaction details:", error);
+    res.status(500).json({ error: "Server error updating transaction details" });
+  }
+});
+
 // POST /api/transaction/auto
 router.post("/transaction/auto", protect, async (req, res) => {
   const { type, amount, bank, counterparty, counterpartyType, refNo, accountNo, balance, date, txnDate } = req.body;

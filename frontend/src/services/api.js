@@ -69,6 +69,7 @@ export const getSummary = (filters) => api.get('/summary', { params: filters });
 export const createTransaction = (data) => api.post('/transaction', data);
 export const deleteTransaction = (id) => api.delete(`/transaction/${id}`);
 export const updateTransaction = (id, data) => api.put(`/transaction/${id}`, data);
+export const updateTransactionDetails = (id, data) => api.patch(`/transaction/${id}/details`, data);
 
 // Bank & Gmail Sync Services
 export const getBankSyncSettings = () => api.get('/bank-sync/settings');
