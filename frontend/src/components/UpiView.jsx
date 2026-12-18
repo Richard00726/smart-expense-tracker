@@ -2337,20 +2337,74 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
                       </span>
                     </div>
 
-                    {/* Right Group: Timestamp locked on the right edge */}
-                    {lastSyncTime && (
-                      <div style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+                    {/* Right Group: Multi-Account Filter, Add Account & Timestamp */}
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', flexShrink: 0 }}>
+                      {bankAccounts.length > 0 && (
+                        <select
+                          className="form-control"
+                          value={selectedAccountFilter}
+                          onChange={(e) => setSelectedAccountFilter(e.target.value)}
+                          title="Filter by bank account or view combined"
+                          style={{
+                            width: 'auto',
+                            padding: '0.24rem 1.6rem 0.24rem 0.65rem',
+                            borderRadius: '20px',
+                            fontSize: '0.75rem',
+                            fontWeight: 600,
+                            background: 'var(--empty-state-bg, #f8fafc)',
+                            border: '1px solid var(--card-border, #e2e8f0)',
+                            color: 'var(--text-primary)',
+                            cursor: 'pointer',
+                            height: 'auto'
+                          }}
+                        >
+                          <option value="all">
+                            {bankAccounts.length > 1 ? `All Accounts (${bankAccounts.length} Combined)` : `TMB ••••${bankAccounts[0].last4}`}
+                          </option>
+                          {bankAccounts.length > 1 && bankAccounts.map(acc => (
+                            <option key={acc.last4} value={acc.last4}>
+                              {acc.nickname || `TMB ••••${acc.last4}`}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => { setAddAccountError(''); setShowAddAccountModal(true); }}
+                        className="btn"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.3rem',
+                          background: 'rgba(16, 185, 129, 0.1)',
+                          border: '1px solid rgba(16, 185, 129, 0.3)',
+                          color: '#10b981',
+                          padding: '0.24rem 0.72rem',
+                          borderRadius: '20px',
+                          fontSize: '0.75rem',
+                          fontWeight: 600,
+                          whiteSpace: 'nowrap',
+                          flexShrink: 0,
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <Plus size={12} />
+                        <span>Add Account</span>
+                      </button>
+
+                      {lastSyncTime && (
                         <span
                           style={{
-                            fontSize: '0.76rem',
+                            fontSize: '0.75rem',
                             background: 'rgba(16, 185, 129, 0.08)',
                             border: '1px solid rgba(16, 185, 129, 0.22)',
                             color: 'var(--text-secondary)',
-                            padding: '0.22rem 0.75rem',
+                            padding: '0.24rem 0.7rem',
                             borderRadius: '20px',
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '0.45rem',
+                            gap: '0.4rem',
                             whiteSpace: 'nowrap',
                             flexShrink: 0
                           }}
@@ -2387,8 +2441,8 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
                             <RefreshCw size={12} style={{ animation: syncingGmail ? 'spin 1s linear infinite' : 'none' }} />
                           </button>
                         </span>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
 
                   {/* Row 2: Action Buttons (Left) & Swift Bar Switcher (Right) with space-between */}
@@ -2461,61 +2515,6 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
                       >
                         <UploadCloud size={14} style={{ color: showDropzone ? '#fff' : 'var(--text-secondary)' }} />
                         <span>{showDropzone ? 'Close PDF Drop' : 'Drop Statement'}</span>
-                      </button>
-
-                      {/* Multi-Account Filter & Add Account Button */}
-                      {bankAccounts.length > 0 && (
-                        <select
-                          className="form-control"
-                          value={selectedAccountFilter}
-                          onChange={(e) => setSelectedAccountFilter(e.target.value)}
-                          title="Filter by bank account or view combined"
-                          style={{
-                            width: 'auto',
-                            padding: '0.38rem 1.8rem 0.38rem 0.8rem',
-                            borderRadius: '20px',
-                            fontSize: '0.8rem',
-                            fontWeight: 600,
-                            background: 'var(--empty-state-bg, #f8fafc)',
-                            border: '1px solid var(--card-border, #e2e8f0)',
-                            color: 'var(--text-primary)',
-                            cursor: 'pointer',
-                            height: 'auto'
-                          }}
-                        >
-                          <option value="all">
-                            {bankAccounts.length > 1 ? `All Accounts (${bankAccounts.length} Combined)` : `TMB ••••${bankAccounts[0].last4}`}
-                          </option>
-                          {bankAccounts.length > 1 && bankAccounts.map(acc => (
-                            <option key={acc.last4} value={acc.last4}>
-                              {acc.nickname || `TMB ••••${acc.last4}`}
-                            </option>
-                          ))}
-                        </select>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => { setAddAccountError(''); setShowAddAccountModal(true); }}
-                        className="btn"
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '0.35rem',
-                          background: 'rgba(16, 185, 129, 0.1)',
-                          border: '1px solid rgba(16, 185, 129, 0.3)',
-                          color: '#10b981',
-                          padding: '0.45rem 0.95rem',
-                          borderRadius: '20px',
-                          fontSize: '0.8rem',
-                          fontWeight: 600,
-                          whiteSpace: 'nowrap',
-                          flexShrink: 0,
-                          cursor: 'pointer'
-                        }}
-                      >
-                        <Plus size={14} />
-                        <span>Add Account</span>
                       </button>
                     </div>
 
