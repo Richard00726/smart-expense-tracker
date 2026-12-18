@@ -1392,7 +1392,8 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
           const note = (tx.note || '').toLowerCase();
           const cp = (tx.counterparty || '').toLowerCase();
           const desc = (tx.aiDescription || '').toLowerCase();
-          return ref.includes(q) || note.includes(q) || cp.includes(q) || desc.includes(q);
+          const cat = (tx.category || '').toLowerCase();
+          return ref.includes(q) || note.includes(q) || cp.includes(q) || desc.includes(q) || cat.includes(q);
         })
       : list;
 
@@ -1530,8 +1531,8 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
           className="form-control"
           value={txSearchQuery}
           onChange={(e) => setTxSearchQuery(e.target.value)}
-          placeholder="Search UTR / Payee..."
-          aria-label="Search transactions by UTR or Payee"
+          placeholder="Search UTR / Payee / Category..."
+          aria-label="Search transactions by UTR, Payee, or Category"
           style={{
             padding: '0.28rem 1.65rem 0.28rem 1.75rem',
             fontSize: '0.76rem',
