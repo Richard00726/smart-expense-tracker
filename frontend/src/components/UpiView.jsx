@@ -8,7 +8,7 @@ import {
   ChevronDown, ChevronUp, LogOut, Check, ArrowRight, ArrowLeft,
   ExternalLink, Building2, Lock, Sparkles, Clock, Settings, Copy, Download, Trash2,
   Receipt, ChevronLeft, ChevronRight, Calendar, Info, Edit3,
-  X, ArrowDownLeft, ArrowUpRight, Wallet, User, Link2, CreditCard, Plus
+  X, ArrowDownLeft, ArrowUpRight, Wallet, User, Link2, CreditCard, Plus, Search
 } from 'lucide-react';
 import {
   getBankSyncSettings,
@@ -1114,6 +1114,7 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
   const [txFilterType, setTxFilterType] = useState('all');
   const [txFilterValue, setTxFilterValue] = useState('');
   const [txDirectionFilter, setTxDirectionFilter] = useState('all'); // 'all', 'debit', 'credit'
+  const [txSearchQuery, setTxSearchQuery] = useState('');
   const [userChangedTxMonth, setUserChangedTxMonth] = useState(false);
 
   const isNoticeDismissed = useMemo(() => {
@@ -1384,9 +1385,20 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
   }, [availableMonths]);
 
   const filterByTxDateAndType = (list) => {
+    const q = txSearchQuery.trim().toLowerCase();
+    const qFiltered = q
+      ? list.filter(tx => {
+          const ref = (tx.refNo || '').toLowerCase();
+          const note = (tx.note || '').toLowerCase();
+          const cp = (tx.counterparty || '').toLowerCase();
+          const desc = (tx.aiDescription || '').toLowerCase();
+          return ref.includes(q) || note.includes(q) || cp.includes(q) || desc.includes(q);
+        })
+      : list;
+
     const dirFiltered = txDirectionFilter === 'all'
-      ? list
-      : list.filter(tx => (tx.type || '').toLowerCase() === txDirectionFilter);
+      ? qFiltered
+      : qFiltered.filter(tx => (tx.type || '').toLowerCase() === txDirectionFilter);
 
     if (txFilterType === 'all') return dirFiltered;
 
@@ -1424,11 +1436,11 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
 
   const displayedAutoTransactions = useMemo(() => {
     return filterByTxDateAndType(autoTransactions);
-  }, [autoTransactions, txFilterType, txFilterValue, txDirectionFilter, effectiveTxMonth, todayLocalDateStr]);
+  }, [autoTransactions, txFilterType, txFilterValue, txDirectionFilter, txSearchQuery, effectiveTxMonth, todayLocalDateStr]);
 
   const displayedUpiTransactions = useMemo(() => {
     return filterByTxDateAndType(upiTransactions);
-  }, [upiTransactions, txFilterType, txFilterValue, txDirectionFilter, effectiveTxMonth, todayLocalDateStr]);
+  }, [upiTransactions, txFilterType, txFilterValue, txDirectionFilter, txSearchQuery, effectiveTxMonth, todayLocalDateStr]);
 
   const displayedDailySummaries = useMemo(() => {
     const list = effectiveDailySummaries;
@@ -1504,6 +1516,55 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
 
   const renderTxFilterControls = () => (
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+      <div
+        style={{
+          position: 'relative',
+          display: 'inline-flex',
+          alignItems: 'center',
+          minWidth: isMobile ? '100%' : '185px'
+        }}
+      >
+        <Search size={13} style={{ position: 'absolute', left: '0.6rem', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+        <input
+          type="text"
+          className="form-control"
+          value={txSearchQuery}
+          onChange={(e) => setTxSearchQuery(e.target.value)}
+          placeholder="Search UTR / Payee..."
+          aria-label="Search transactions by UTR or Payee"
+          style={{
+            padding: '0.28rem 1.65rem 0.28rem 1.75rem',
+            fontSize: '0.76rem',
+            borderRadius: '10px',
+            background: 'var(--empty-state-bg)',
+            border: '1px solid var(--card-border)',
+            color: 'var(--text-primary)',
+            width: isMobile ? '100%' : '185px',
+            height: '30px',
+            boxSizing: 'border-box'
+          }}
+        />
+        {txSearchQuery && (
+          <button
+            type="button"
+            onClick={() => setTxSearchQuery('')}
+            title="Clear search"
+            style={{
+              position: 'absolute',
+              right: '0.45rem',
+              background: 'none',
+              border: 'none',
+              color: 'var(--text-muted)',
+              cursor: 'pointer',
+              padding: '2px',
+              display: 'inline-flex'
+            }}
+          >
+            <X size={12} />
+          </button>
+        )}
+      </div>
+
       <div
         role="group"
         aria-label="Filter transactions by type"
