@@ -89,11 +89,20 @@ async function syncUserBankStatements(user, options = {}) {
     });
 
     // Determine sync mode:
-    // If user has not yet completed a full historical inbox sweep, run FULL inbox ingestion automatically!
-    const fullSyncAlreadyDone = hasCompletedFullInboxSync(user.id);
+    // Use DB signals (lastBankSyncAt, processedMessageIds, bankOverviewData) so Render restarts never re-trigger a 100-email full sweep!
+    const dbProcessedIds = new Set(Array.isArray(user.processedMessageIds) ? user.processedMessageIds : []);
+    const fullSyncAlreadyDone =
+      hasCompletedFullInboxSync(user.id) ||
+      Boolean(user.lastBankSyncAt) ||
+      dbProcessedIds.size > 0 ||
+      Boolean(user.bankOverviewData?.dailySummaries?.length > 0);
     const isFullSync = Boolean(options.fullSync || options.fetchAll || !fullSyncAlreadyDone);
 
-    const isAlreadyProcessedFilter = (idOrName) => !options.forceReprocess && isStatementAlreadyProcessed(user.id, idOrName);
+    const isIdAlreadyProcessed = (idOrName) => {
+      if (!idOrName) return false;
+      return dbProcessedIds.has(idOrName) || isStatementAlreadyProcessed(user.id, idOrName);
+    };
+    const isAlreadyProcessedFilter = (idOrName) => !options.forceReprocess && isIdAlreadyProcessed(idOrName);
     let attachments;
     try {
       if (isFullSync) {
@@ -178,7 +187,7 @@ async function syncUserBankStatements(user, options = {}) {
     // Filter out attachments that were ALREADY processed (unless forceReprocess is true)
     const unreadAttachments = attachments.filter(att => {
       if (options.forceReprocess) return true;
-      return !isStatementAlreadyProcessed(user.id, att.messageId);
+      return !isIdAlreadyProcessed(att.messageId);
     });
 
     if (unreadAttachments.length === 0) {
@@ -290,12 +299,30 @@ async function syncUserBankStatements(user, options = {}) {
           console.log(`[Auto-Sync] Updated UPI Wallet balance to Closing Balance: ₹${result.closingBalance}`);
         }
 
-        // Successfully processed this statement - mark by unique messageId so it's never parsed again
-        if (att.messageId) markStatementProcessed(user.id, att.messageId);
+        // Successfully processed this statement - mark by unique messageId in both DB and disk cache
+        if (att.messageId) {
+          markStatementProcessed(user.id, att.messageId);
+          if (!dbProcessedIds.has(att.messageId)) {
+            dbProcessedIds.add(att.messageId);
+            await prisma.user.update({
+              where: { id: user.id },
+              data: { processedMessageIds: { push: att.messageId } }
+            }).catch(() => {});
+          }
+        }
         console.log(`[Auto-Sync] Statement ${att.filename || att.messageId} successfully processed and marked.`);
       } catch (pdfErr) {
         // Mark by messageId so this non-matching or corrupt attachment doesn't block future syncs
-        if (att.messageId) markStatementProcessed(user.id, att.messageId);
+        if (att.messageId) {
+          markStatementProcessed(user.id, att.messageId);
+          if (!dbProcessedIds.has(att.messageId)) {
+            dbProcessedIds.add(att.messageId);
+            await prisma.user.update({
+              where: { id: user.id },
+              data: { processedMessageIds: { push: att.messageId } }
+            }).catch(() => {});
+          }
+        }
 
         if (pdfErr.message === 'INCORRECT_PASSWORD') {
           console.warn(`[Auto-Sync] Warning: Statement ${att.filename || att.messageId} could not be unlocked with password. Skipping attachment.`);

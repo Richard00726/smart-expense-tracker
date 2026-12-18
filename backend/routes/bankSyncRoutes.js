@@ -520,7 +520,8 @@ router.delete('/configuration', async (req, res) => {
         googleRefreshToken: null,
         googleEmail: null,
         bankSyncActive: false,
-        lastBankSyncAt: null
+        lastBankSyncAt: null,
+        processedMessageIds: []
       }
     });
 

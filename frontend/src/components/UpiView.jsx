@@ -747,10 +747,12 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
 
     setSyncingGmail(true);
     setAlertInfo(null);
-    // 45-second fallback timer so the UI never stays stuck in "Auto-syncing..."
+    // 90-second fallback timer so long cold-start syncs can finish & refresh data
     const safetyTimer = setTimeout(() => {
       setSyncingGmail(false);
-    }, 45000);
+      refreshAllData();
+      getBankOverview().then(ovRes => { if (ovRes.data) setBankOverview(ovRes.data); }).catch(() => {});
+    }, 90000);
 
     try {
       const res = await syncGmailNow(options);
