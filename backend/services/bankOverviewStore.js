@@ -111,8 +111,160 @@ function reconstructOverviewFromTxns(txns) {
   };
 }
 
-async function getBankOverview(userId) {
+function extractLast4(accountNo) {
+  if (!accountNo) return null;
+  const digits = String(accountNo).replace(/[^0-9A-Za-z]/g, '');
+  return digits.length >= 4 ? digits.slice(-4) : null;
+}
+
+/**
+ * Ensures an existing single-account user's bankOverviewData + statementPassword
+ * is seamlessly migrated into a BankAccount row on first multi-account access.
+ */
+async function ensurePrimaryBankAccount(userId) {
+  if (!userId) return [];
+  let accounts = await prisma.bankAccount.findMany({
+    where: { userId, isActive: true },
+    orderBy: { createdAt: 'asc' }
+  });
+  if (accounts.length > 0) return accounts;
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { statementPassword: true, bankOverviewData: true }
+  });
+  if (!user?.statementPassword && !user?.bankOverviewData) return [];
+
+  const ov = (user.bankOverviewData && typeof user.bankOverviewData === 'object') ? user.bankOverviewData : null;
+  const last4 = extractLast4(ov?.accountNo) || extractLast4(user.statementPassword) || '0005';
+  try {
+    const created = await prisma.bankAccount.upsert({
+      where: { userId_last4: { userId, last4 } },
+      update: {},
+      create: {
+        userId,
+        bank: 'TMB Bank',
+        accountNo: ov?.accountNo || `XXXXXXXXX30${last4}`,
+        last4,
+        nickname: `TMB ••••${last4}`,
+        statementPassword: user.statementPassword || '',
+        latestClosingBalance: ov?.latestClosingBalance ?? ov?.dailySummaries?.[0]?.closingBalance ?? null,
+        overviewData: ov || undefined
+      }
+    });
+    return [created];
+  } catch (err) {
+    console.warn('[BankOverview] Auto-migrate BankAccount warning:', err.message);
+    return [];
+  }
+}
+
+function buildCombinedOverview(accounts, fallbackOverview = null) {
+  if (!Array.isArray(accounts) || accounts.length === 0) {
+    return fallbackOverview || {
+      accountNo: null,
+      customerDetails: null,
+      branchDetails: null,
+      latestClosingBalance: null,
+      combinedClosingBalance: null,
+      accounts: [],
+      dailySummaries: []
+    };
+  }
+
+  let combinedBalance = 0;
+  let hasAnyBalance = false;
+  const mergedSummaries = [];
+  const accountMetaList = [];
+
+  for (const acc of accounts) {
+    const ov = (acc.overviewData && typeof acc.overviewData === 'object') ? acc.overviewData : {};
+    const accClosing = acc.latestClosingBalance !== null && acc.latestClosingBalance !== undefined && !isNaN(acc.latestClosingBalance)
+      ? Number(acc.latestClosingBalance)
+      : (ov.latestClosingBalance !== null && ov.latestClosingBalance !== undefined && !isNaN(ov.latestClosingBalance)
+        ? Number(ov.latestClosingBalance)
+        : (ov.dailySummaries?.[0]?.closingBalance ?? null));
+
+    if (accClosing !== null && accClosing !== undefined && !isNaN(accClosing)) {
+      combinedBalance += Number(accClosing);
+      hasAnyBalance = true;
+    }
+
+    accountMetaList.push({
+      id: acc.id,
+      bank: acc.bank || 'TMB Bank',
+      accountNo: acc.accountNo || ov.accountNo || `••••${acc.last4}`,
+      last4: acc.last4,
+      nickname: acc.nickname || `${acc.bank || 'TMB Bank'} ••••${acc.last4}`,
+      latestClosingBalance: accClosing
+    });
+
+    const list = Array.isArray(ov.dailySummaries) ? ov.dailySummaries : [];
+    for (const s of list) {
+      mergedSummaries.push({
+        ...s,
+        accountLast4: acc.last4,
+        accountNo: acc.accountNo || ov.accountNo || `••••${acc.last4}`,
+        bank: acc.bank || 'TMB Bank',
+        nickname: acc.nickname || `••••${acc.last4}`
+      });
+    }
+  }
+
+  mergedSummaries.sort((a, b) => parsePeriodDate(b.statementDate) - parsePeriodDate(a.statementDate));
+  const primaryOv = (accounts[0]?.overviewData && typeof accounts[0].overviewData === 'object') ? accounts[0].overviewData : {};
+
+  return {
+    accountNo: accounts.length === 1 ? (accounts[0].accountNo || primaryOv.accountNo) : `${accounts.length} Linked Accounts`,
+    customerDetails: primaryOv.customerDetails || fallbackOverview?.customerDetails || null,
+    branchDetails: primaryOv.branchDetails || fallbackOverview?.branchDetails || null,
+    latestClosingBalance: hasAnyBalance ? Math.round(combinedBalance * 100) / 100 : null,
+    combinedClosingBalance: hasAnyBalance ? Math.round(combinedBalance * 100) / 100 : null,
+    accounts: accountMetaList,
+    dailySummaries: mergedSummaries
+  };
+}
+
+async function getBankOverview(userId, accountLast4 = null) {
   let overview = null;
+
+  // 0. Check multi-account BankAccount records (auto-migrating existing single-account users)
+  if (userId) {
+    try {
+      const accounts = await ensurePrimaryBankAccount(userId);
+      if (accounts.length > 0) {
+        const combined = buildCombinedOverview(accounts);
+        if (accountLast4 && accountLast4 !== 'all') {
+          const target = accounts.find(a => a.last4 === accountLast4);
+          if (target) {
+            const ov = (target.overviewData && typeof target.overviewData === 'object') ? target.overviewData : {};
+            const bal = target.latestClosingBalance ?? ov.latestClosingBalance ?? ov.dailySummaries?.[0]?.closingBalance ?? null;
+            return {
+              accountNo: target.accountNo || ov.accountNo || `••••${target.last4}`,
+              last4: target.last4,
+              nickname: target.nickname,
+              customerDetails: ov.customerDetails || combined.customerDetails,
+              branchDetails: ov.branchDetails || combined.branchDetails,
+              latestClosingBalance: bal,
+              combinedClosingBalance: combined.combinedClosingBalance,
+              accounts: combined.accounts,
+              dailySummaries: (ov.dailySummaries || []).map(s => ({
+                ...s,
+                accountLast4: target.last4,
+                accountNo: target.accountNo || ov.accountNo || `••••${target.last4}`,
+                bank: target.bank || 'TMB Bank'
+              }))
+            };
+          }
+        }
+        if (combined.dailySummaries.length > 0 || combined.accounts.length > 0) {
+          return combined;
+        }
+      }
+    } catch (multiErr) {
+      console.warn('[BankOverview] Multi-account fetch fallback:', multiErr.message);
+    }
+  }
 
   // 1. Primary: Query PostgreSQL DB (source of truth across all deployments & workers)
   if (userId) {
@@ -246,15 +398,8 @@ function saveBankOverview(userId, newOverview, syncToDb = true) {
 }
 
 async function updateDailySummary(userId, statementMeta, txns) {
-  const overview = await getBankOverview(userId);
-
-  if (statementMeta.accountNo) overview.accountNo = statementMeta.accountNo;
-  if (statementMeta.customerDetails?.customerId) {
-    overview.customerDetails = { ...overview.customerDetails, ...statementMeta.customerDetails };
-  }
-  if (statementMeta.branchDetails?.branchName) {
-    overview.branchDetails = { ...overview.branchDetails, ...statementMeta.branchDetails };
-  }
+  const accounts = await ensurePrimaryBankAccount(userId);
+  const stmtLast4 = extractLast4(statementMeta?.accountNo);
 
   // Calculate deposits and withdrawals for this day
   let totalDeposits = 0;
@@ -267,11 +412,6 @@ async function updateDailySummary(userId, statementMeta, txns) {
   const rawDateStr = statementMeta.statementPeriod?.split(' to ')[0] || new Date().toISOString().slice(0, 10);
   const dateStr = rawDateStr.replace(/\//g, '-');
 
-  // Add or update in dailySummaries (match normalized date or period)
-  const existingIdx = overview.dailySummaries.findIndex(s =>
-    s.period === statementMeta.statementPeriod ||
-    (s.statementDate && s.statementDate.replace(/\//g, '-') === dateStr)
-  );
   const entry = {
     statementDate: dateStr,
     period: statementMeta.statementPeriod || dateStr,
@@ -280,8 +420,82 @@ async function updateDailySummary(userId, statementMeta, txns) {
     totalWithdrawals,
     closingBalance: statementMeta.closingBalance,
     txnCount: txns.length,
+    accountLast4: stmtLast4 || null,
+    accountNo: statementMeta.accountNo || null,
     updatedAt: new Date().toISOString()
   };
+
+  // Update matching BankAccount if available (or auto-create one for this last4)
+  if (userId && stmtLast4) {
+    let targetAcc = accounts.find(a => a.last4 === stmtLast4);
+    if (!targetAcc && accounts.length === 1 && !accounts[0].accountNo) {
+      targetAcc = accounts[0];
+    }
+
+    if (targetAcc) {
+      const accOv = (targetAcc.overviewData && typeof targetAcc.overviewData === 'object')
+        ? { ...targetAcc.overviewData }
+        : { accountNo: statementMeta.accountNo, customerDetails: null, branchDetails: null, latestClosingBalance: null, dailySummaries: [] };
+
+      if (statementMeta.accountNo) accOv.accountNo = statementMeta.accountNo;
+      if (statementMeta.customerDetails?.customerId) {
+        accOv.customerDetails = { ...accOv.customerDetails, ...statementMeta.customerDetails };
+      }
+      if (statementMeta.branchDetails?.branchName) {
+        accOv.branchDetails = { ...accOv.branchDetails, ...statementMeta.branchDetails };
+      }
+      const list = Array.isArray(accOv.dailySummaries) ? [...accOv.dailySummaries] : [];
+      const idx = list.findIndex(s =>
+        s.period === statementMeta.statementPeriod ||
+        (s.statementDate && s.statementDate.replace(/\//g, '-') === dateStr)
+      );
+      if (idx !== -1) list[idx] = entry;
+      else list.unshift(entry);
+      list.sort((a, b) => parsePeriodDate(b.statementDate) - parsePeriodDate(a.statementDate));
+      accOv.dailySummaries = list;
+
+      const newestClosing = (list[0]?.closingBalance !== null && !isNaN(list[0]?.closingBalance))
+        ? list[0].closingBalance
+        : statementMeta.closingBalance;
+      accOv.latestClosingBalance = newestClosing;
+
+      await prisma.bankAccount.update({
+        where: { id: targetAcc.id },
+        data: {
+          accountNo: statementMeta.accountNo || targetAcc.accountNo,
+          latestClosingBalance: newestClosing ?? targetAcc.latestClosingBalance,
+          overviewData: accOv
+        }
+      }).catch(err => console.warn('[BankOverview] Error updating BankAccount:', err.message));
+    }
+  }
+
+  // Also keep combined user.bankOverviewData in sync
+  const refreshedAccounts = await prisma.bankAccount.findMany({
+    where: { userId, isActive: true },
+    orderBy: { createdAt: 'asc' }
+  }).catch(() => []);
+
+  if (refreshedAccounts.length > 0) {
+    const combined = buildCombinedOverview(refreshedAccounts);
+    saveBankOverview(userId, combined, true);
+    return combined;
+  }
+
+  const overview = await getBankOverview(userId);
+
+  if (statementMeta.accountNo) overview.accountNo = statementMeta.accountNo;
+  if (statementMeta.customerDetails?.customerId) {
+    overview.customerDetails = { ...overview.customerDetails, ...statementMeta.customerDetails };
+  }
+  if (statementMeta.branchDetails?.branchName) {
+    overview.branchDetails = { ...overview.branchDetails, ...statementMeta.branchDetails };
+  }
+
+  const existingIdx = overview.dailySummaries.findIndex(s =>
+    s.period === statementMeta.statementPeriod ||
+    (s.statementDate && s.statementDate.replace(/\//g, '-') === dateStr)
+  );
 
   if (existingIdx !== -1) {
     overview.dailySummaries[existingIdx] = entry;
@@ -289,10 +503,8 @@ async function updateDailySummary(userId, statementMeta, txns) {
     overview.dailySummaries.unshift(entry);
   }
 
-  // Sort by statementDate descending (newest first)
   overview.dailySummaries.sort((a, b) => parsePeriodDate(b.statementDate) - parsePeriodDate(a.statementDate));
 
-  // Set latestClosingBalance from the newest chronological summary
   if (overview.dailySummaries.length > 0 && overview.dailySummaries[0].closingBalance !== null && !isNaN(overview.dailySummaries[0].closingBalance)) {
     overview.latestClosingBalance = overview.dailySummaries[0].closingBalance;
   } else if (statementMeta.closingBalance !== null && !isNaN(statementMeta.closingBalance)) {
@@ -325,5 +537,8 @@ module.exports = {
   getBankOverviewSync,
   saveBankOverview,
   updateDailySummary,
-  clearBankOverview
+  clearBankOverview,
+  ensurePrimaryBankAccount,
+  buildCombinedOverview,
+  extractLast4
 };

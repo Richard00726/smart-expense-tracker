@@ -73,7 +73,10 @@ export const updateTransactionDetails = (id, data) => api.patch(`/transaction/${
 
 // Bank & Gmail Sync Services
 export const getBankSyncSettings = () => api.get('/bank-sync/settings');
-export const getBankOverview = () => api.get('/bank-sync/overview');
+export const getBankOverview = (account) => api.get('/bank-sync/overview', { params: account && account !== 'all' ? { account } : undefined });
+export const getBankAccounts = () => api.get('/bank-sync/accounts');
+export const addBankAccount = (data) => api.post('/bank-sync/accounts', data);
+export const deleteBankAccount = (last4) => api.delete(`/bank-sync/accounts/${last4}`);
 export const updateBankSyncSettings = (data) => api.put('/bank-sync/settings', data);
 export const uploadStatementPdf = (formData) => api.post('/bank-sync/upload-statement', formData, {
   headers: { 'Content-Type': 'multipart/form-data' }

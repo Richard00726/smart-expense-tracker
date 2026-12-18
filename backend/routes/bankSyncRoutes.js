@@ -151,11 +151,147 @@ router.get('/settings', async (req, res) => {
 router.get('/overview', async (req, res) => {
   try {
     const { getBankOverview } = require('../services/bankOverviewStore');
-    const overview = await getBankOverview(req.user.id);
+    const accountLast4 = req.query.account || null;
+    const overview = await getBankOverview(req.user.id, accountLast4);
     res.json(overview);
   } catch (err) {
     console.error('Error fetching bank overview:', err);
     res.status(500).json({ message: 'Failed to fetch bank overview' });
+  }
+});
+
+/**
+ * GET /api/bank-sync/accounts
+ * Lists all configured bank accounts (masked, without exposing passwords)
+ */
+router.get('/accounts', async (req, res) => {
+  try {
+    const { ensurePrimaryBankAccount } = require('../services/bankOverviewStore');
+    const accounts = await ensurePrimaryBankAccount(req.user.id);
+    res.json({
+      accounts: accounts.map(acc => ({
+        id: acc.id,
+        bank: acc.bank || 'TMB Bank',
+        accountNo: acc.accountNo || `••••${acc.last4}`,
+        last4: acc.last4,
+        nickname: acc.nickname || `${acc.bank || 'TMB Bank'} ••••${acc.last4}`,
+        latestClosingBalance: acc.latestClosingBalance,
+        hasPassword: Boolean(acc.statementPassword),
+        maskedPassword: acc.statementPassword ? '••••' + acc.statementPassword.slice(-4) : null
+      }))
+    });
+  } catch (err) {
+    console.error('Error fetching bank accounts:', err);
+    res.status(500).json({ message: 'Failed to fetch bank accounts' });
+  }
+});
+
+/**
+ * POST /api/bank-sync/accounts
+ * Adds or updates a TMB bank account (with last 4 digits & statement password)
+ */
+router.post('/accounts', async (req, res) => {
+  try {
+    const { bank = 'TMB Bank', last4, statementPassword, nickname } = req.body || {};
+    const cleanLast4 = String(last4 || '').replace(/\D/g, '').slice(-4);
+    if (!cleanLast4 || cleanLast4.length !== 4) {
+      return res.status(400).json({ message: 'Please enter the exact last 4 digits of your account number.' });
+    }
+    const cleanPwd = String(statementPassword || '').trim();
+    if (!cleanPwd) {
+      return res.status(400).json({ message: 'Statement PDF password is required for this account.' });
+    }
+
+    const { ensurePrimaryBankAccount } = require('../services/bankOverviewStore');
+    await ensurePrimaryBankAccount(req.user.id);
+
+    const existing = await prisma.bankAccount.findUnique({
+      where: { userId_last4: { userId: req.user.id, last4: cleanLast4 } }
+    });
+
+    const saved = await prisma.bankAccount.upsert({
+      where: { userId_last4: { userId: req.user.id, last4: cleanLast4 } },
+      update: {
+        bank: bank || 'TMB Bank',
+        statementPassword: cleanPwd,
+        ...(nickname !== undefined ? { nickname: String(nickname).trim() || null } : {}),
+        isActive: true
+      },
+      create: {
+        userId: req.user.id,
+        bank: bank || 'TMB Bank',
+        accountNo: `XXXXXXXXX${cleanLast4}`,
+        last4: cleanLast4,
+        nickname: nickname ? String(nickname).trim() : `TMB ••••${cleanLast4}`,
+        statementPassword: cleanPwd
+      }
+    });
+
+    // If user didn't have a primary statementPassword yet, also set it on User
+    const user = await prisma.user.findUnique({ where: { id: req.user.id }, select: { statementPassword: true } });
+    if (!user?.statementPassword) {
+      await prisma.user.update({
+        where: { id: req.user.id },
+        data: { statementPassword: cleanPwd }
+      });
+    }
+
+    // If this is a newly added account, clear processedMessageIds so recent emails for the new account get unlocked
+    if (!existing) {
+      await prisma.user.update({
+        where: { id: req.user.id },
+        data: { processedMessageIds: [] }
+      });
+      const { clearUserProcessedStatements } = require('../services/processedStatementsTracker');
+      clearUserProcessedStatements(req.user.id);
+    }
+
+    res.json({
+      success: true,
+      message: existing ? `Updated TMB account ••••${cleanLast4}.` : `Added TMB account ••••${cleanLast4}! Syncing recent statements next.`,
+      account: {
+        id: saved.id,
+        bank: saved.bank,
+        accountNo: saved.accountNo,
+        last4: saved.last4,
+        nickname: saved.nickname || `TMB ••••${saved.last4}`,
+        latestClosingBalance: saved.latestClosingBalance,
+        hasPassword: true
+      }
+    });
+  } catch (err) {
+    console.error('Error saving bank account:', err);
+    res.status(500).json({ message: 'Failed to save bank account' });
+  }
+});
+
+/**
+ * DELETE /api/bank-sync/accounts/:last4
+ * Removes an added bank account and refreshes combined balance
+ */
+router.delete('/accounts/:last4', async (req, res) => {
+  try {
+    const cleanLast4 = String(req.params.last4 || '').replace(/\D/g, '').slice(-4);
+    await prisma.bankAccount.deleteMany({
+      where: { userId: req.user.id, last4: cleanLast4 }
+    });
+
+    const { getBankOverview, saveBankOverview } = require('../services/bankOverviewStore');
+    const overview = await getBankOverview(req.user.id);
+    saveBankOverview(req.user.id, overview, true);
+
+    if (overview.latestClosingBalance !== null && !isNaN(overview.latestClosingBalance)) {
+      await prisma.wallet.upsert({
+        where: { userId_type: { userId: req.user.id, type: 'UPI' } },
+        update: { balance: overview.latestClosingBalance },
+        create: { userId: req.user.id, type: 'UPI', balance: overview.latestClosingBalance }
+      });
+    }
+
+    res.json({ success: true, message: `Removed account ••••${cleanLast4}`, overview });
+  } catch (err) {
+    console.error('Error deleting bank account:', err);
+    res.status(500).json({ message: 'Failed to remove bank account' });
   }
 });
 
@@ -525,7 +661,8 @@ router.delete('/configuration', async (req, res) => {
       }
     });
 
-    // 2. Clear cached bank overview and processed statements history
+    // 2. Clear cached bank overview, BankAccount rows, and processed statements history
+    await prisma.bankAccount.deleteMany({ where: { userId: req.user.id } }).catch(() => {});
     clearBankOverview(req.user.id);
     clearUserProcessedStatements(req.user.id);
     invalidateUserCache(req.user.id);

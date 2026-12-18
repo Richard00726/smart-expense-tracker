@@ -33,8 +33,28 @@ model User {
   processedMessageIds String[]     @default([])
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
-  transactions       Transaction[]
-  wallets            Wallet[]
+  transactions         Transaction[]
+  wallets              Wallet[]
+  bankAccounts         BankAccount[]
+}
+
+model BankAccount {
+  id                   String   @id @default(uuid())
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId               String
+  bank                 String   @default("TMB Bank")
+  accountNo            String?
+  last4                String
+  nickname             String?
+  statementPassword    String
+  latestClosingBalance Float?
+  overviewData         Json?
+  isActive             Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@unique([userId, last4])
+  @@index([userId])
 }
 
 model Transaction {

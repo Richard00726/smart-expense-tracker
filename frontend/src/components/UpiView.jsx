@@ -8,11 +8,14 @@ import {
   ChevronDown, ChevronUp, LogOut, Check, ArrowRight, ArrowLeft,
   ExternalLink, Building2, Lock, Sparkles, Clock, Settings, Copy, Download, Trash2,
   Receipt, ChevronLeft, ChevronRight, Calendar, Info, Edit3,
-  X, ArrowDownLeft, ArrowUpRight, Wallet, User, Link2, CreditCard
+  X, ArrowDownLeft, ArrowUpRight, Wallet, User, Link2, CreditCard, Plus
 } from 'lucide-react';
 import {
   getBankSyncSettings,
   getBankOverview,
+  getBankAccounts,
+  addBankAccount,
+  deleteBankAccount,
   updateBankSyncSettings,
   uploadStatementPdf,
   syncGmailNow,
@@ -231,6 +234,89 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
 
   // Selected daily statement for Option 2 centered dialog inspection
   const [selectedStatement, setSelectedStatement] = useState(null);
+
+  // Multi-account state (Combined vs Single Account filter + Add Account modal)
+  const [bankAccounts, setBankAccounts] = useState(() => cachedOverview?.accounts || []);
+  const [selectedAccountFilter, setSelectedAccountFilter] = useState('all'); // 'all' (Combined) or last4 string
+  const [showAddAccountModal, setShowAddAccountModal] = useState(false);
+  const [newAccLast4, setNewAccLast4] = useState('');
+  const [newAccPassword, setNewAccPassword] = useState('');
+  const [newAccNickname, setNewAccNickname] = useState('');
+  const [savingAccount, setSavingAccount] = useState(false);
+  const [addAccountError, setAddAccountError] = useState('');
+
+  useEffect(() => {
+    if (Array.isArray(bankOverview?.accounts) && bankOverview.accounts.length > 0) {
+      setBankAccounts(bankOverview.accounts);
+    }
+  }, [bankOverview?.accounts]);
+
+  const refreshBankAccounts = async () => {
+    try {
+      const res = await getBankAccounts();
+      if (Array.isArray(res.data?.accounts)) {
+        setBankAccounts(res.data.accounts);
+      }
+    } catch {}
+  };
+
+  useEffect(() => {
+    if (isConfigured) {
+      refreshBankAccounts();
+    }
+  }, [isConfigured]);
+
+  const handleSaveNewAccount = async (e) => {
+    e.preventDefault();
+    setAddAccountError('');
+    const cleanLast4 = newAccLast4.replace(/\D/g, '').slice(-4);
+    if (cleanLast4.length !== 4) {
+      setAddAccountError('Please enter the exact last 4 digits of your TMB account.');
+      return;
+    }
+    if (!newAccPassword.trim()) {
+      setAddAccountError('Statement PDF password is required.');
+      return;
+    }
+    setSavingAccount(true);
+    try {
+      const res = await addBankAccount({
+        bank: 'TMB Bank',
+        last4: cleanLast4,
+        statementPassword: newAccPassword.trim(),
+        nickname: newAccNickname.trim() || undefined
+      });
+      await refreshBankAccounts();
+      const ovRes = await getBankOverview(selectedAccountFilter);
+      if (ovRes.data) setBankOverview(ovRes.data);
+      setShowAddAccountModal(false);
+      setNewAccLast4('');
+      setNewAccPassword('');
+      setNewAccNickname('');
+      setAlertInfo({
+        type: 'success',
+        message: res.data?.message || `Added TMB account ••••${cleanLast4}! Syncing statements...`
+      });
+      handleSyncGmailNow({ fullSync: false });
+    } catch (err) {
+      setAddAccountError(err.response?.data?.message || 'Failed to add bank account.');
+    } finally {
+      setSavingAccount(false);
+    }
+  };
+
+  const handleRemoveAccount = async (last4) => {
+    try {
+      await deleteBankAccount(last4);
+      if (selectedAccountFilter === last4) setSelectedAccountFilter('all');
+      await refreshBankAccounts();
+      const ovRes = await getBankOverview('all');
+      if (ovRes.data) setBankOverview(ovRes.data);
+      refreshAllData();
+    } catch (err) {
+      setAddAccountError(err.response?.data?.message || 'Failed to remove account.');
+    }
+  };
 
   // Dismiss modal dialog on Escape key press
   useEffect(() => {
@@ -902,7 +988,13 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
 
   const autoTransactions = useMemo(() => {
     return transactions
-      .filter(tx => tx.wallet === 'UPI' && tx.entryMode === 'auto')
+      .filter(tx => {
+        if (tx.wallet !== 'UPI' || tx.entryMode !== 'auto') return false;
+        if (selectedAccountFilter !== 'all') {
+          return Boolean(tx.accountNo && tx.accountNo.endsWith(selectedAccountFilter));
+        }
+        return true;
+      })
       .slice()
       .sort((a, b) => {
         const timeA = new Date(a.date || a.txnDate).getTime();
@@ -912,11 +1004,17 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
         const createdB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
         return createdB - createdA;
       });
-  }, [transactions]);
+  }, [transactions, selectedAccountFilter]);
 
   const upiTransactions = useMemo(() => {
     return transactions
-      .filter(tx => tx.wallet === 'UPI')
+      .filter(tx => {
+        if (tx.wallet !== 'UPI') return false;
+        if (selectedAccountFilter !== 'all') {
+          return Boolean(tx.accountNo && tx.accountNo.endsWith(selectedAccountFilter));
+        }
+        return true;
+      })
       .slice()
       .sort((a, b) => {
         const timeA = new Date(a.date || a.txnDate).getTime();
@@ -926,7 +1024,7 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
         const createdB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
         return createdB - createdA;
       });
-  }, [transactions]);
+  }, [transactions, selectedAccountFilter]);
 
   // Local time helpers to ensure dates match the user's browser timezone (IST) and avoid UTC midnight day-shifts
   const getLocalDateKey = (dInput) => {
@@ -953,8 +1051,23 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
   const currentLocalMonthStr = getLocalMonthKey(today);
   const currentLocalYearStr = today.getFullYear().toString();
 
-  // Compute the live true closing balance from the live wallet or the newest auto transaction
+  // Compute the live true closing balance (combined across all accounts or for the selected account)
   const effectiveLiveBalance = useMemo(() => {
+    if (selectedAccountFilter !== 'all') {
+      const matchedAcc = (bankAccounts || []).find(a => a.last4 === selectedAccountFilter);
+      if (matchedAcc && matchedAcc.latestClosingBalance !== null && matchedAcc.latestClosingBalance !== undefined && !isNaN(matchedAcc.latestClosingBalance)) {
+        return Number(matchedAcc.latestClosingBalance);
+      }
+      if (autoTransactions && autoTransactions.length > 0) {
+        const newestWithBal = autoTransactions.find(t => t.balance !== null && t.balance !== undefined && !isNaN(t.balance));
+        if (newestWithBal) return Number(newestWithBal.balance);
+      }
+      return 0;
+    }
+
+    if (bankOverview?.combinedClosingBalance !== null && bankOverview?.combinedClosingBalance !== undefined && !isNaN(bankOverview.combinedClosingBalance)) {
+      return Number(bankOverview.combinedClosingBalance);
+    }
     // 1. Live wallet balance passed down from App
     if (balances?.upi !== undefined && balances?.upi !== null && !isNaN(balances.upi) && Number(balances.upi) > 0) {
       return Number(balances.upi);
@@ -978,11 +1091,11 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
       return Number(bankOverview.latestClosingBalance);
     }
     return Number(balances?.upi || 0);
-  }, [balances?.upi, autoTransactions, bankOverview]);
+  }, [balances?.upi, autoTransactions, bankOverview, bankAccounts, selectedAccountFilter]);
 
   // Keep bankOverview in sync with the true live balance so cached copy is never stale
   useEffect(() => {
-    if (effectiveLiveBalance > 0 && bankOverview && bankOverview.latestClosingBalance !== effectiveLiveBalance) {
+    if (selectedAccountFilter === 'all' && effectiveLiveBalance > 0 && bankOverview && bankOverview.latestClosingBalance !== effectiveLiveBalance) {
       const updated = { ...bankOverview, latestClosingBalance: effectiveLiveBalance };
       setBankOverview(updated);
       try {
@@ -1108,7 +1221,10 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
 
   // Comprehensive Daily Summaries: merges bank overview dailySummaries with transactions so no day is ever omitted
   const effectiveDailySummaries = useMemo(() => {
-    const list = Array.isArray(bankOverview?.dailySummaries) ? [...bankOverview.dailySummaries] : [];
+    const rawList = Array.isArray(bankOverview?.dailySummaries) ? [...bankOverview.dailySummaries] : [];
+    const list = selectedAccountFilter === 'all'
+      ? rawList
+      : rawList.filter(s => !s.accountLast4 || s.accountLast4 === selectedAccountFilter);
     const dateSet = new Set();
     list.forEach(s => {
       const p = parseSummaryDateParts(s);
@@ -2345,6 +2461,61 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
                       >
                         <UploadCloud size={14} style={{ color: showDropzone ? '#fff' : 'var(--text-secondary)' }} />
                         <span>{showDropzone ? 'Close PDF Drop' : 'Drop Statement'}</span>
+                      </button>
+
+                      {/* Multi-Account Filter & Add Account Button */}
+                      {bankAccounts.length > 0 && (
+                        <select
+                          className="form-control"
+                          value={selectedAccountFilter}
+                          onChange={(e) => setSelectedAccountFilter(e.target.value)}
+                          title="Filter by bank account or view combined"
+                          style={{
+                            width: 'auto',
+                            padding: '0.38rem 1.8rem 0.38rem 0.8rem',
+                            borderRadius: '20px',
+                            fontSize: '0.8rem',
+                            fontWeight: 600,
+                            background: 'var(--empty-state-bg, #f8fafc)',
+                            border: '1px solid var(--card-border, #e2e8f0)',
+                            color: 'var(--text-primary)',
+                            cursor: 'pointer',
+                            height: 'auto'
+                          }}
+                        >
+                          <option value="all">
+                            {bankAccounts.length > 1 ? `All Accounts (${bankAccounts.length} Combined)` : `TMB ••••${bankAccounts[0].last4}`}
+                          </option>
+                          {bankAccounts.length > 1 && bankAccounts.map(acc => (
+                            <option key={acc.last4} value={acc.last4}>
+                              {acc.nickname || `TMB ••••${acc.last4}`}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => { setAddAccountError(''); setShowAddAccountModal(true); }}
+                        className="btn"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.35rem',
+                          background: 'rgba(16, 185, 129, 0.1)',
+                          border: '1px solid rgba(16, 185, 129, 0.3)',
+                          color: '#10b981',
+                          padding: '0.45rem 0.95rem',
+                          borderRadius: '20px',
+                          fontSize: '0.8rem',
+                          fontWeight: 600,
+                          whiteSpace: 'nowrap',
+                          flexShrink: 0,
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <Plus size={14} />
+                        <span>Add Account</span>
                       </button>
                     </div>
 
@@ -4086,6 +4257,197 @@ const UpiView = ({ refreshAllData, transactions, txLoading, handleDeleteTransact
                 Done
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── ADD / MANAGE TMB BANK ACCOUNTS MODAL ─── */}
+      {showAddAccountModal && (
+        <div
+          onClick={(e) => { if (e.target === e.currentTarget) setShowAddAccountModal(false); }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.6)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem'
+          }}
+        >
+          <div
+            className="glass animate-fade-in"
+            style={{
+              width: '100%',
+              maxWidth: '480px',
+              maxHeight: '90dvh',
+              overflowY: 'auto',
+              background: 'var(--card-bg, #ffffff)',
+              border: '1px solid var(--card-border, #e2e8f0)',
+              borderRadius: '18px',
+              padding: '1.25rem 1.35rem',
+              boxShadow: '0 24px 50px rgba(0, 0, 0, 0.25)'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                  Add / Manage Bank Accounts
+                </h3>
+                <p style={{ margin: '0.2rem 0 0', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  Link multiple TMB accounts from your connected Gmail inbox
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddAccountModal(false)}
+                style={{
+                  background: 'var(--empty-state-bg)',
+                  border: '1px solid var(--card-border)',
+                  borderRadius: '8px',
+                  width: '28px',
+                  height: '28px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'var(--text-secondary)',
+                  cursor: 'pointer'
+                }}
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            {/* Bank Selection Strip (TMB active, others Feature Enhancement) */}
+            <div style={{ marginBottom: '1rem' }}>
+              <label className="form-label" style={{ fontSize: '0.76rem', marginBottom: '0.4rem', display: 'block' }}>Select Bank</label>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(135px, 1fr))', gap: '0.45rem' }}>
+                {SUPPORTED_BANKS.map(b => (
+                  <div
+                    key={b.id}
+                    style={{
+                      padding: '0.48rem 0.6rem',
+                      borderRadius: '10px',
+                      border: b.active ? '1.5px solid #10b981' : '1px solid var(--card-border)',
+                      background: b.active ? 'rgba(16, 185, 129, 0.08)' : 'var(--empty-state-bg)',
+                      opacity: b.active ? 1 : 0.65,
+                      cursor: b.active ? 'pointer' : 'not-allowed'
+                    }}
+                  >
+                    <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-primary)' }}>{b.shortName}</div>
+                    <div style={{ fontSize: '0.64rem', fontWeight: 600, color: b.active ? '#10b981' : 'var(--text-muted)', marginTop: '2px' }}>
+                      {b.active ? '✓ Active Now' : 'Feature Enhancement'}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <form onSubmit={handleSaveNewAccount} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                <div>
+                  <label className="form-label" style={{ fontSize: '0.76rem' }}>Last 4 Digits of A/c *</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="e.g. 0005"
+                    maxLength={4}
+                    value={newAccLast4}
+                    onChange={(e) => setNewAccLast4(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    style={{ fontSize: '0.84rem' }}
+                  />
+                </div>
+                <div>
+                  <label className="form-label" style={{ fontSize: '0.76rem' }}>Nickname (Optional)</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="e.g. Daddy Main"
+                    maxLength={24}
+                    value={newAccNickname}
+                    onChange={(e) => setNewAccNickname(e.target.value)}
+                    style={{ fontSize: '0.84rem' }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="form-label" style={{ fontSize: '0.76rem' }}>Statement PDF Password *</label>
+                <input
+                  type="password"
+                  className="form-control"
+                  placeholder="Enter TMB Customer ID / PDF password"
+                  value={newAccPassword}
+                  onChange={(e) => setNewAccPassword(e.target.value)}
+                  style={{ fontSize: '0.84rem' }}
+                />
+              </div>
+
+              {addAccountError && (
+                <div style={{ fontSize: '0.76rem', color: '#ef4444', background: 'rgba(239, 68, 68, 0.08)', padding: '0.45rem 0.65rem', borderRadius: '8px' }}>
+                  {addAccountError}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={savingAccount}
+                style={{ padding: '0.5rem 1rem', fontSize: '0.84rem', fontWeight: 600, borderRadius: '10px' }}
+              >
+                {savingAccount ? 'Adding Account...' : '+ Save & Sync TMB Account'}
+              </button>
+            </form>
+
+            {/* Linked Accounts List */}
+            {bankAccounts.length > 0 && (
+              <div style={{ marginTop: '1rem', paddingTop: '0.85rem', borderTop: '1px solid var(--card-border)' }}>
+                <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '0.45rem', textTransform: 'uppercase' }}>
+                  Linked Accounts ({bankAccounts.length})
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                  {bankAccounts.map(acc => (
+                    <div
+                      key={acc.last4}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '0.45rem 0.65rem',
+                        borderRadius: '9px',
+                        background: 'var(--empty-state-bg)',
+                        border: '1px solid var(--card-border)',
+                        fontSize: '0.78rem'
+                      }}
+                    >
+                      <div>
+                        <strong style={{ color: 'var(--text-primary)' }}>{acc.nickname || `TMB ••••${acc.last4}`}</strong>
+                        <span style={{ color: 'var(--text-muted)', marginLeft: '0.4rem' }}>({acc.accountNo || `••••${acc.last4}`})</span>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        {acc.latestClosingBalance !== null && acc.latestClosingBalance !== undefined && (
+                          <span style={{ fontWeight: 700, color: '#10b981' }}>
+                            ₹{Number(acc.latestClosingBalance).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          </span>
+                        )}
+                        {bankAccounts.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveAccount(acc.last4)}
+                            title="Remove account"
+                            style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: '2px', display: 'inline-flex' }}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

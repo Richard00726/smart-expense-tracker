@@ -8,7 +8,7 @@ const {
   markFullInboxSyncCompleted,
   resetFullInboxSync
 } = require('./processedStatementsTracker');
-const { updateDailySummary, getBankOverview } = require('./bankOverviewStore');
+const { updateDailySummary, getBankOverview, ensurePrimaryBankAccount } = require('./bankOverviewStore');
 const { enrichTransactionsWithAI, enrichExistingMissingDescriptions } = require('./aiCategorizer');
 
 // Concurrency lock to prevent multiple rapid requests from running concurrently for the same user
@@ -43,7 +43,18 @@ async function syncUserBankStatements(user, options = {}) {
     };
   }
 
-  if (!user?.statementPassword) {
+  const bankAccounts = await ensurePrimaryBankAccount(user.id);
+  const candidatePasswords = [];
+  for (const acc of bankAccounts) {
+    if (acc.statementPassword && !candidatePasswords.some(c => c.password === acc.statementPassword)) {
+      candidatePasswords.push({ last4: acc.last4, password: acc.statementPassword });
+    }
+  }
+  if (user?.statementPassword && !candidatePasswords.some(c => c.password === user.statementPassword)) {
+    candidatePasswords.push({ last4: null, password: user.statementPassword });
+  }
+
+  if (candidatePasswords.length === 0) {
     return { success: false, code: 'PASSWORD_REQUIRED', message: 'Statement password is required.' };
   }
 
@@ -229,7 +240,30 @@ async function syncUserBankStatements(user, options = {}) {
 
     for (const att of unreadAttachments) {
       try {
-        const result = await processStatement(att.buffer, user.statementPassword);
+        // Order passwords: try any account whose last4 appears in filename/subject first
+        const hintText = `${att.filename || ''} ${att.subject || ''}`;
+        const orderedPasswords = [
+          ...candidatePasswords.filter(c => c.last4 && hintText.includes(c.last4)),
+          ...candidatePasswords.filter(c => !c.last4 || !hintText.includes(c.last4))
+        ];
+
+        let result = null;
+        let lastPwdErr = null;
+        for (const cand of orderedPasswords) {
+          try {
+            result = await processStatement(att.buffer, cand.password);
+            break;
+          } catch (tryErr) {
+            if (tryErr.message === 'INCORRECT_PASSWORD' || tryErr.code === 'INCORRECT_PASSWORD') {
+              lastPwdErr = tryErr;
+              continue;
+            }
+            throw tryErr;
+          }
+        }
+        if (!result) {
+          throw lastPwdErr || new Error('INCORRECT_PASSWORD');
+        }
 
         // Enrich unknown merchants with AI category + description (cached in PostgreSQL)
         const regionHint = result.metadata?.customerDetails?.address || result.metadata?.branchDetails?.branchName || 'Tamil Nadu, India';
